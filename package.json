@@ -1,0 +1,16 @@
+{
+  "name": "radar-hamisrot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@netlify/blobs": "^11.1.14"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.1.0",
+    "typescript": "^7.1.2"
+  }
+}

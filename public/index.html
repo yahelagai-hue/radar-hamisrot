@@ -187,6 +187,11 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .next{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px 12px;display:grid;gap:8px;font-size:15px}
 .fuo{display:grid;gap:6px}
 .kit{display:grid;gap:8px}.kit .person b{font-size:15px}
+.tools{grid-template-columns:repeat(2,1fr)!important}
+.flag{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--s2);font-size:15px;border-inline-start:4px solid var(--line)}
+.flag.ok{border-color:var(--ok)}.flag.warn{border-color:#f59e0b}.flag.bad{border-color:#dc2626}
+.letter{white-space:pre-wrap}
+.li{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}
 footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
 </style>
 </head>
@@ -222,6 +227,7 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
     <label class="f" id="armyBox">מה עשית בצבא? (לא חובה)<textarea id="army" rows="2" style="min-height:64px" placeholder="למשל: טבח, טכנאי, מדריך"></textarea></label>
     <label class="f">יחידה או בסיס (לא חובה, לחיבורים)<input id="unitIn" placeholder="למשל: גולני, תל נוף, 8200"></label>
     <label class="chk"><input type="checkbox" id="resIn"> אני משרת/ת מילואים</label>
+    <label class="f">איפה אתה גר? (לחישוב זמן נסיעה)<input id="homeIn0" placeholder="עיר או שכונה" autocomplete="address-level2"></label>
     <div>
       <div class="hint" style="margin-bottom:6px" id="fLbl">איזה תחום? (לא חובה)</div>
       <div class="fields" id="fields" role="group" aria-labelledby="fLbl"></div>
@@ -253,6 +259,7 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
       <div class="seg" id="trk" role="group" aria-label="השכלה"><button data-trk="nd">בלי תואר</button><button data-trk="deg">עם תואר</button></div>
       <div class="g2"><label class="f">יחידה (לחיבורים)<input id="unitIn2" placeholder="למשל: גולני"></label><label class="f" id="landBox">חוזר מטיול? מתי נוחת<input type="date" id="landIn"></label></div>
       <label class="chk"><input type="checkbox" id="resIn2"> משרת/ת מילואים</label>
+      <div class="g2"><label class="f">גר/ה ב<input id="homeIn" placeholder="עיר או שכונה" autocomplete="address-level2"></label><label class="f">נסיעה עד<select id="commIn"><option value="">לא משנה</option><option value="15">15 דקות</option><option value="30">30 דקות</option><option value="45">45 דקות</option><option value="60">שעה</option></select></label></div>
       <details id="prefs"><summary><span><span class="hint">תפקידים:</span> <span id="pLine"></span></span></summary><div class="row" id="pRoles" style="padding-top:6px"></div></details>
       <div class="row sp"><button class="btn alt" id="again">עדכן תוצאות</button><button class="link" id="reset">התחל מחדש</button></div>
     </div>
@@ -277,7 +284,8 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
 <!-- ========== שלי ========== -->
 <section id="mine" hidden>
   <h2 style="margin-top:12px">שלי</h2>
-  <div id="goal" style="margin-top:8px"></div>
+  <div id="lists" style="margin-top:8px"></div>
+  <div id="goal" style="margin-top:12px"></div>
   <div class="sum" id="sum" style="margin-top:12px"></div>
   <div class="row sp" style="margin:12px 0"><span class="hint" id="syncNote"></span><button class="btn alt sm" id="gmail" hidden>עדכן מ-Gmail</button></div>
   <div id="gSt" class="status" role="status" aria-live="polite" hidden style="margin-bottom:12px"></div>
@@ -377,6 +385,13 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
     </div>
   </div>
 </dialog>
+<dialog id="toolSheet" aria-labelledby="tsT">
+  <div class="sh">
+    <header><div><h3 id="tsT"></h3><div class="hint" id="tsSub"></div></div><button class="x" data-close="toolSheet" aria-label="סגור">✕</button></header>
+    <div class="shb"><div id="tsForm" style="display:grid;gap:10px"></div><div id="tsSt" class="status" role="status" aria-live="polite" hidden></div><div id="tsOut" style="display:grid;gap:10px" hidden></div></div>
+    <div class="shf" id="tsActs" hidden></div>
+  </div>
+</dialog>
 <div id="printArea"></div>
 <button class="fab" id="fab" aria-label="עוזר AI"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><b aria-hidden="true">AI</b></button>
 
@@ -461,6 +476,7 @@ const rolesOf=t=>F()?.[t]||[];
 const OLD={'לעקוב':'שמור','פניתי':'שלחתי','בשיחה':'ענו לי','לא רלוונטי':'דחייה'};
 let tracker=ls.get('dj_tracker',[]).map(x=>({id:x.id||uidGen(),...x,status:OLD[x.status]||x.status||'שמור'}));
 let matches=ls.get('jr_matches',[]),people=ls.get('jr_people',[]).map(p=>({id:p.id||uidGen(),...p})),chat=ls.get('jr_chat',[]),stage=ls.get('jr_stage','vet'),threads=ls.get('jr_threads',{});
+let home=ls.get('jr_home',''),comm=ls.get('jr_comm',''),myLists=ls.get('jr_lists',[]),activeList=ls.get('jr_list_active',''),listDoc=null,nick=ls.get('jr_nick','');
 let unit=ls.get('jr_unit',''),reserve=ls.get('jr_reserve',false),land=ls.get('jr_land',''),hot=[],closed=new Set(ls.get('jr_closed',[])),cvData=ls.get('jr_cv',null),dict=null,tts=null,dls=null;
 let filter='all',showN=6,cur=[],openK=new Set(),sample=null,db=null,uid=null,mcp=null,cvRaw='',shared=[],mine=[],busy=false,dirty=false;
 const STATUS=['שמור','שלחתי','ענו לי','ראיון','הצעה','דחייה','לא ענו'];
@@ -551,11 +567,11 @@ async function go(opt={}){
 המועמד: ${stageText()}. ${profile.summary?'פרופיל: '+profile.summary+'. ':''}כישורים: ${profile.skills.join(', ')||'-'}. רישיונות: ${profile.licenses.join(', ')||'-'}. ניסיון: ${profile.years||0} שנים.
 אזור מועדף: ${region&&region!=='כל הארץ'?region:'כל הארץ'}.${jtype?' סוג עבודה: '+JTP[jtype]+'.':''}
 ${reserve?'המועמד משרת מילואים פעיל: העדף מעסיקים שידועים בפומבי כתומכים במשרתי מילואים. ':''}${land&&Date.parse(land)>now()?'המועמד בחו"ל וזמין להתחיל מ-'+land+': העדף משרות שאפשר להתחיל בהן אז, וב-tip הסבר איך לפנות מרחוק לפני הנחיתה. ':''}
-תפקידים מבוקשים: ${profile.on.join(', ')}. ${track==='nd'?'רק משרות שלא דורשות תואר אקדמי.':'משרות למועמד עם תואר.'}
+${home?`המועמד גר ב${home}${comm?`: רק משרות שזמן הנסיעה אליהן עד ${comm} דקות ברכב או בתחבורה ציבורית`:''}. `:''}תפקידים מבוקשים: ${profile.on.join(', ')}. ${track==='nd'?'רק משרות שלא דורשות תואר אקדמי.':'משרות למועמד עם תואר.'}
 חפש בלוחות דרושים (AllJobs, Drushim, JobMaster, LinkedIn, Indeed), במערכות גיוס (Comeet, Lever, Greenhouse), בדפי קריירה ובפוסטים פומביים של מגייסים בלינקדאין ובפייסבוק. ${known}
 כלול גם עד 2 חברות שעומדות לגייס (גייסו כסף, זכו בחוזה, פותחות סניף או מפעל), עם kind "signal".
 חשוב: match הוא התאמה של המועמד לדרישות (כישורים, ניסיון, תחום, אזור, תואר), ולא תלוי בשכר.
-החזר JSON בלבד: מערך של עד 10 אובייקטים מהמתאים ביותר: kind ("job", "post" או "signal"), title, company, location, match (0–100, ממוצע משוקלל של fit), fit ({"skills":0–100,"exp":0–100,"area":0–100,"edu":0–100}: כמה הוא עונה על הדרישות בכל אחד), pros (2–3 דברים קצרים בעברית שמתאימים בו), gaps (1–3 דברים קצרים שחסרים לו או שלא מתאימים, או [] אם אין), improve (משפט אחד: מה יעלה את הסיכוי שלו), why (משפט קצר בעברית: למה זה מתאים לו), tip (משפט קצר: מה להדגיש בפנייה, או ""), salary (תמיד: ברוטו חודשי בש"ח, למשל "12–16 אלף ₪". אם לא פורסם, תן הערכה לפי משרות דומות בישראל. "" רק אם אין שום בסיס), salary_basis ("פורסם במודעה" אם השכר מופיע במודעה, אחרת "הערכה לפי משרות דומות"), direct (true אם המודעה ישירות מהמעסיק, false אם דרך חברת השמה), active (true אם יש סימן שהמשרה עדיין פתוחה, כמו פרסום מהשבועיים האחרונים; false אם נראית ישנה), reply ("גבוה", "בינוני" או "נמוך": הסיכוי שיענו לו, לפי ערוץ הפנייה, גודל החברה ועד כמה הוא מתאים), type ("מלאה", "חלקית", "משמרות" או "זמנית"), no_exp (true אם לא נדרש ניסיון), preferred (true רק אם העבודה כנראה מזכה במענק עבודה נדרשת למשתחררים), reserve_friendly (true רק אם יש סימן פומבי שהמעסיק תומך במשרתי מילואים), posted (מתי פורסם, בקצרה, למשל "לפני 3 ימים", או ""), source (סוג המקור בלבד, אחד מ: ${SRC.join(', ')}. בלי שמות של אתרים), contact (שם איש קשר רק אם פורסם ברבים, אחרת ""), url (קישור ישיר להגשה או למקור).
+החזר JSON בלבד: מערך של עד 10 אובייקטים מהמתאים ביותר: kind ("job", "post" או "signal"), title, company, location, match (0–100, ממוצע משוקלל של fit), fit ({"skills":0–100,"exp":0–100,"area":0–100,"edu":0–100}: כמה הוא עונה על הדרישות בכל אחד), pros (2–3 דברים קצרים בעברית שמתאימים בו), gaps (1–3 דברים קצרים שחסרים לו או שלא מתאימים, או [] אם אין), improve (משפט אחד: מה יעלה את הסיכוי שלו), why (משפט קצר בעברית: למה זה מתאים לו), tip (משפט קצר: מה להדגיש בפנייה, או ""), salary (תמיד: ברוטו חודשי בש"ח, למשל "12–16 אלף ₪". אם לא פורסם, תן הערכה לפי משרות דומות בישראל. "" רק אם אין שום בסיס), salary_basis ("פורסם במודעה" אם השכר מופיע במודעה, אחרת "הערכה לפי משרות דומות"), direct (true אם המודעה ישירות מהמעסיק, false אם דרך חברת השמה), active (true אם יש סימן שהמשרה עדיין פתוחה, כמו פרסום מהשבועיים האחרונים; false אם נראית ישנה), reply ("גבוה", "בינוני" או "נמוך": הסיכוי שיענו לו, לפי ערוץ הפנייה, גודל החברה ועד כמה הוא מתאים), type ("מלאה", "חלקית", "משמרות" או "זמנית"), no_exp (true אם לא נדרש ניסיון), preferred (true רק אם העבודה כנראה מזכה במענק עבודה נדרשת למשתחררים), reserve_friendly (true רק אם יש סימן פומבי שהמעסיק תומך במשרתי מילואים), commute (${home?`זמן נסיעה משוער מ${home}, קצר, למשל "כ-25 דק׳ ברכב, 40 בתחב״צ"`:'""'}), posted (מתי פורסם, בקצרה, למשל "לפני 3 ימים", או ""), source (סוג המקור בלבד, אחד מ: ${SRC.join(', ')}. בלי שמות של אתרים), contact (שם איש קשר רק אם פורסם ברבים, אחרת ""), url (קישור ישיר להגשה או למקור).
 אל תמציא משרות, אנשים או קישורים.`;
     const v=await sample.json(p,{webSearch:true});
     const prev=new Set(matches.map(keyOf));
@@ -616,6 +632,8 @@ function renderGrow(){
   if(vet){P.push(`<h3>מגיע לך כמשתחרר</h3>`);
     P.push(`<div class="card benefit"><div class="row sp"><strong>עבודה מועדפת: מענק של 11,461 ₪</strong><span class="tag g">2026</span></div><span>עובדים 6 חודשים בעבודה מזכה (תעשייה, בנייה, חקלאות, מלונות, תחנות דלק או טיפול באנשים עם מוגבלויות) ומקבלים מענק מביטוח לאומי. מתחילים בשנתיים הראשונות אחרי השחרור.</span><div class="row"><button class="btn sm" data-pref="1">הראה לי עבודות מועדפות</button><a class="link" href="${KZ_PREF}" target="_blank" rel="noopener">כל הפרטים ←</a></div></div>`);
     P.push(`<div class="card benefit"><strong>הפיקדון יכול לממן קורס</strong><span>בחמש השנים שאחרי השחרור אפשר לממש את הפיקדון להכשרה מקצועית במוסד מוכר.</span><a class="link" href="${KZ_DEP}" target="_blank" rel="noopener" style="align-self:flex-start">איך זה עובד ←</a></div>`)}
+  P.push(`<h3>כלים</h3><div class="card"><strong>✍️ מכתב המלצה ${vet?'מהמפקד':'מהמנהל'}</strong><span>${vet?'לרוב המשתחררים אין עדיין ממליצים אזרחיים. מפקד הוא ממליץ חזק. אנחנו כותבים טיוטה, ואתה שולח לו לאשר ולחתום.':'מכתב המלצה מוכן לשליחה למנהל לשעבר, לאישור ולחתימה.'}</span><button class="btn sm" data-tool="letter" style="align-self:flex-start">כתבו לי טיוטה</button></div>
+  <div class="card"><strong>⚖️ ההצעה הזו הוגנת?</strong><span>מדביקים את תנאי ההצעה, ובודקים שכר מינימום, שעות נוספות, תקופת ניסיון, פנסיה ונסיעות.</span><button class="btn sm" data-tool="fair" style="align-self:flex-start">בדקו לי הצעה</button></div>`);
   if(ar.length)P.push(`<div class="card"><strong>הניסיון הצבאי שלך, בשפה של מעסיקים</strong><div class="out">${ar.map(x=>'• '+esc(x)).join('\n')}</div><button class="btn alt sm" style="align-self:flex-start" data-copy="${esc(ar.join('\n'))}">העתק לקורות החיים</button></div>`);
   const Q=vet?['איך מתרגמים את השירות שלי לקורות חיים?','איזו עבודה הכי משתלמת לפני הטיול?','תכין אותי לראיון ראשון']:['כמה שכר לבקש במשרה הבאה?','איך עוברים לתפקיד ניהולי?','איך לנהל משא ומתן על שכר?'];
   P.push(`<div class="card"><strong>שאל את העוזר</strong><div class="chips" style="flex-wrap:wrap">${Q.map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`);
@@ -631,7 +649,7 @@ async function loadHot(){
   if(c&&now()-c.at<6*HOUR){hot=c.items;render();return}
   hot=[];render();if(!sample)return;
   say($('#st'),`מביא משרות חמות ב${fname()}…`,true);
-  try{const v=await sample.json(`מצא ברשת 6 משרות שפורסמו בשבוע האחרון בישראל בתחום ה${fname()}${stage==='vet'?', שמתאימות למשתחררים (בלי ניסיון או עם הכשרה)':''}${jtype?'. סוג עבודה: '+JTP[jtype]:''}.
+  try{const v=await sample.json(`מצא ברשת 6 משרות שפורסמו בשבוע האחרון בישראל בתחום ה${fname()}${home?` ${comm?`עד ${comm} דקות נסיעה מ`:'קרוב ל'}${home}`:''}${stage==='vet'?', שמתאימות למשתחררים (בלי ניסיון או עם הכשרה)':''}${jtype?'. סוג עבודה: '+JTP[jtype]:''}.
 החזר JSON בלבד: מערך: title, company, location, why (משפט קצר: למה היא שווה), salary (ברוטו חודשי בש"ח, פורסם או הערכה לפי משרות דומות), salary_basis ("פורסם במודעה" או "הערכה לפי משרות דומות"), type ("מלאה","חלקית","משמרות","זמנית"), no_exp (true/false), posted (בקצרה), source (אחד מ: ${SRC.join(', ')}), url (קישור ישיר). אל תמציא.`,{webSearch:true});
     if(field!==f||profile)return;hot=arr(v).filter(x=>x&&x.title&&safeUrl(x.url)).map(x=>({...x,kind:'job'}));ls.set(k,{at:now(),items:hot});say($('#st'),'');render()}
   catch(e){if(field===f)say($('#st'),'')}
@@ -655,6 +673,7 @@ function render(){
       <div class="side">${pc!=null?`<button class="pcb" data-open="${i}" aria-label="למה ${pc}% התאמה?"><div class="pc">${pc}%<small>למה?</small></div></button>`:''}<button class="star" data-save="${i}" aria-pressed="${!!s}" aria-label="${s?'שמור ברשימה שלי':'שמור'}">${STAR}</button></div></div>
     ${x.why?`<p class="why">${esc(x.why)}</p>`:''}
     ${x.source||x.posted?`<div class="src">📡 ${esc([x.source,x.posted].filter(Boolean).join(' · '))}</div>`:''}
+    ${x.commute?`<div class="src">🚗 ${esc(x.commute)}${home?' מ'+esc(home):''}</div>`:''}
     <div class="sal">💰 ${x.salary?`<b>${esc(x.salary)}</b> <span class="hint">· ${esc(x.salary_basis||'הערכה')}</span>`:'<span class="hint">אין מספיק מידע להערכת שכר</span>'}</div>
     ${trust(x)}
     <div class="acts">${safeUrl(x.url)?`<a class="btn ${sig?'alt':''}" href="${esc(x.url)}" target="_blank" rel="noopener">${sig?'קרא עליהם':x.kind==='post'?'לפוסט':'הגש עכשיו'}</a>`:`<span class="btn alt" style="cursor:default">${esc(x.contactText||'פנייה ישירה')}</span>`}<button class="btn ${sig?'':'soft'}" data-reach="${i}">💬 ${sig?'פנה אליהם':'פנה למגייס'}</button></div>
@@ -665,7 +684,8 @@ function render(){
       ${x.tip?`<div class="kv"><b>מה להדגיש בפנייה:</b> ${esc(x.tip)}</div>`:''}
       ${x.roles?.length?`<div class="kv"><b>תפקידים צפויים:</b> ${esc(x.roles.join(', '))}</div>`:''}
       ${x.contact?`<div class="kv"><b>איש קשר:</b> ${esc(x.contact)}</div>`:''}
-      <div class="tools"><button class="btn alt" data-tailor="${i}">📄 קו״ח למשרה</button><button class="btn alt" data-iv="${i}">🎤 ראיון דמה</button><button class="btn alt" data-share="${i}">📤 לחבר</button></div>
+      ${home&&x.kind!=='signal'?`<a class="link" style="align-self:flex-start" href="https://www.google.com/maps/dir/?api=1&origin=${enc(home)}&destination=${enc(co(x.company)+' '+(x.location||''))}" target="_blank" rel="noopener">🗺️ איך מגיעים ←</a>`:''}
+      <div class="tools"><button class="btn alt" data-tailor="${i}">📄 קו״ח למשרה</button><button class="btn alt" data-iv="${i}">🎤 ראיון דמה</button><button class="btn alt" data-share="${i}">📤 לחבר</button><button class="btn alt" data-tolist="${i}">👥 לרשימה של החבר'ה</button></div>
       <div class="row sp">${sent?'':`<button class="btn alt sm" data-sent="${i}">שלחתי קורות חיים ✓</button>`}<button class="link" data-closed="${i}" style="font-size:14px">המשרה נסגרה?</button></div>
     </div>`:''}
     </article>`}).join('')+(cur.length>showN?`<button class="btn alt" data-moreall="1">הצג עוד ${cur.length-showN}</button>`:'')||(profile?'<div class="empty">לחץ "עדכן תוצאות" כדי למצוא משרות.</div>':'');
@@ -850,6 +870,107 @@ async function shareJob(x){
   open('https://wa.me/?text='+enc(text+'\n'+x.url),'_blank','noopener');
 }
 
+/* ---------- tool sheet: letter, negotiation, fair offer ---------- */
+let tsRun=null,tsText='',tsCtx=null;
+function openTool(title,sub,form,run){$('#tsT').textContent=title;$('#tsSub').textContent=sub;$('#tsForm').innerHTML=form;$('#tsForm').hidden=false;$('#tsOut').hidden=true;$('#tsOut').innerHTML='';$('#tsActs').hidden=true;say($('#tsSt'),'');tsRun=run;if(!$('#toolSheet').open)$('#toolSheet').showModal()}
+function tsShow(html,text,acts){$('#tsForm').hidden=true;$('#tsOut').innerHTML=html;$('#tsOut').hidden=false;tsText=text;
+  $('#tsActs').innerHTML=acts??`<div class="send4"><button class="btn alt" data-tscopy="1">העתק</button><a class="btn wa" href="https://wa.me/?text=${enc(text)}" target="_blank" rel="noopener">וואטסאפ</a><button class="btn alt" data-tsprint="1">PDF</button><button class="btn alt" data-tsback="1">חזרה</button></div>`;$('#tsActs').hidden=false;$('.shb',$('#toolSheet'))}
+const fv=id=>($('#'+id)?.value||'').trim();
+async function tsGo(){if(!tsRun)return;if(!sample){say($('#tsSt'),NOCLAUDE);return}const b=$('[data-tsgo]');if(b)b.disabled=true;try{await tsRun()}catch(e){say($('#tsSt'),err(e))}if(b)b.disabled=false}
+function toolLetter(){
+  const vet=stage==='vet',who=vet?'המפקד/ת':'המנהל/ת';
+  openTool(`מכתב המלצה ${vet?'מהמפקד':'מהמנהל'}`,'טיוטה שהוא רק צריך לאשר ולחתום',`
+  <div class="g2"><label class="f">השם שלך<input id="lName" value="${esc(cvData?.person?.name||'')}"></label><label class="f">שם ${who}<input id="lCmd"></label></div>
+  <div class="g2"><label class="f">התפקיד של ${who}<input id="lCmdRole" placeholder="${vet?'למשל: מפקד הפלוגה':'למשל: מנהל המשמרת'}"></label><label class="f">תקופה<input id="lPeriod" placeholder="למשל: 2023–2026"></label></div>
+  <label class="f">מה היה התפקיד שלך?<input id="lRole" value="${esc(vet?$('#army')?.value||'':'')}" placeholder="${vet?'למשל: טבח ראשי, מפקד צוות':'למשל: אחראי משמרת'}"></label>
+  <label class="f">במה הצטיינת? 2–3 דברים<textarea id="lGood" placeholder="למשל: אחראי, עבדתי טוב תחת לחץ, הדרכתי חיילים חדשים"></textarea></label>
+  <p class="hint" style="margin:0">🔒 השמות נשארים אצלך ולא נשלחים לבינה המלאכותית.</p>
+  <button class="btn big" data-tsgo="1">כתבו לי טיוטה</button>`,async()=>{
+    if(fv('lRole').length<2){say($('#tsSt'),'כתוב מה היה התפקיד שלך.');return}
+    say($('#tsSt'),'כותב את המכתב…',true);
+    const v=await sample.json(`כתוב בעברית מכתב המלצה קצר ומקצועי (150–220 מילים) ש${who} כותב/ת על ${vet?'חייל/ת ששירת/ה תחתיו/ה':'עובד/ת שעבד/ה איתו/ה'}, למעסיקים אזרחיים. ${fname()?'המועמד מחפש עבודה בתחום ה'+fname()+'.':''}
+תפקיד המועמד: ${fv('lRole')}. תקופה: ${fv('lPeriod')||'-'}. תפקיד הכותב: ${fv('lCmdRole')||who}. במה הצטיין: ${fv('lGood')||'-'}.
+תרגם מונחים צבאיים לשפה אזרחית, בלי מידע מסווג. אל תמציא הישגים או מספרים שלא נאמרו. השתמש ב-[שם המועמד] וב-[שם הכותב] במקום שמות, וסיים בחתימה עם [שם הכותב], התפקיד ומקום לטלפון.
+החזר JSON בלבד: {"letter":"המכתב","ask":"הודעת וואטסאפ קצרה וחמה מהמועמד ל${who}, שמבקשת לעבור על הטיוטה, לתקן מה שצריך ולחתום"}`);
+    const fill=s=>String(s||'').replaceAll('[שם המועמד]',fv('lName')||'[השם שלך]').replaceAll('[שם הכותב]',fv('lCmd')||'[שם '+who+']');
+    const letter=fill(v.letter),ask=fill(v.ask);say($('#tsSt'),'');
+    tsShow(`<div class="cvdoc letter">${esc(letter)}</div><div class="ins"><strong>📩 ההודעה ל${who}</strong><div class="out" style="margin-top:6px">${esc(ask)}</div></div>`,letter,
+      `<div class="send4"><a class="btn wa" href="https://wa.me/?text=${enc(ask+'\n\n'+letter)}" target="_blank" rel="noopener">שלח ל${vet?'מפקד':'מנהל'}</a><button class="btn alt" data-tscopy="1">העתק</button><button class="btn alt" data-tsprint="1">PDF</button><button class="btn alt" data-tsback="1">חזרה</button></div>`)});
+}
+function toolNego(x){
+  openTool('💬 איך לבקש יותר',`${x.title}${x.company?' · '+x.company:''}`,`
+  <label class="f">כמה הציעו לך? (ברוטו לחודש)<input id="nAmt" type="number" inputmode="numeric" value="${esc(x.offer||'')}"></label>
+  <label class="f">תנאים נוספים שהציעו (לא חובה)<input id="nPerks" placeholder="למשל: נסיעות, ארוחות, בונוס"></label>
+  <label class="f">מה הכי חשוב לך?<input id="nWant" placeholder="למשל: יותר כסף, משמרות קבועות, להתחיל אחרי הטיול"></label>
+  <button class="btn big" data-tsgo="1">תכינו אותי לשיחה</button>`,async()=>{
+    const amt=+fv('nAmt');if(!amt){say($('#tsSt'),'כתוב כמה הציעו לך.');return}
+    if(!x.offer)saveOffer(x,amt);
+    say($('#tsSt'),'בודק כמה משלמים בשוק…',true);
+    const v=await sample.json(`אני ${stageText()}. קיבלתי הצעת עבודה לתפקיד "${x.title}"${x.company?' ב-'+x.company:''}${region?' באזור '+region:''}: ${amt} ₪ ברוטו לחודש. ${fv('nPerks')?'תנאים נוספים: '+fv('nPerks')+'.':''} ${fv('nWant')?'מה חשוב לי: '+fv('nWant')+'.':''}
+חפש ברשת כמה משלמים בישראל לתפקיד דומה (מודעות עם שכר, סקרי שכר עדכניים), ותן לי הכנה לשיחת משא ומתן קצרה ומנומסת.
+החזר JSON בלבד: {"market":"טווח השכר בשוק, עם מקור כללי","verdict":"משפט אחד: האם ההצעה נמוכה, הוגנת או טובה","ask":"כמה לבקש ולמה, משפט אחד","script":["4–5 משפטים לשיחה, בגוף ראשון"],"extras":["2–4 דברים לבקש חוץ משכר"],"avoid":["2 דברים לא להגיד"]}`,{webSearch:true});
+    say($('#tsSt'),'');const L2=a=>(a||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+    const text=[`שוק: ${v.market}`,`${v.verdict}`,`לבקש: ${v.ask}`,'',...(v.script||[])].join('\n');
+    tsShow(`<div class="card"><div class="kv"><b>📊 בשוק:</b> ${esc(v.market)}</div><div class="kv"><b>⚖️</b> ${esc(v.verdict)}</div><div class="kv"><b>🎯 לבקש:</b> ${esc(v.ask)}</div></div>
+    <div class="card"><strong>🗣️ מה להגיד</strong><ol class="fitl">${L2(v.script)}</ol></div>
+    ${(v.extras||[]).length?`<div class="card"><strong>➕ אפשר לבקש גם</strong><ul class="fitl">${L2(v.extras)}</ul></div>`:''}
+    ${(v.avoid||[]).length?`<div class="card"><strong>🚫 לא להגיד</strong><ul class="fitl">${L2(v.avoid)}</ul></div>`:''}`,text)});
+}
+function toolFair(x){
+  openTool('⚖️ ההצעה הזו הוגנת?',x?`${x.title}${x.company?' · '+x.company:''}`:'בודקים את התנאים לפני שחותמים',`
+  <label class="f">התפקיד<input id="fRole" value="${esc(x?.title||'')}"></label>
+  <label class="f">תנאי ההצעה (מדביקים מהמייל, מהחוזה או מהוואטסאפ)<textarea id="fTerms" style="min-height:140px" placeholder="למשל: 38 ₪ לשעה, משמרות של 12 שעות, שעות נוספות גלובליות, 3 חודשי ניסיון, פנסיה אחרי חצי שנה"></textarea></label>
+  <button class="btn big" data-tsgo="1">בדקו לי</button>`,async()=>{
+    if(fv('fTerms').length<15){say($('#tsSt'),'הדבק את תנאי ההצעה.');return}
+    say($('#tsSt'),'בודק את התנאים מול החוק והשוק…',true);
+    const v=await sample.json(`בדוק הצעת עבודה בישראל עבור ${stageText()}. התפקיד: ${fv('fRole')||'-'}.
+תנאי ההצעה: <<${fv('fTerms').slice(0,4000)}>>
+חפש ברשת את הנתונים העדכניים (שכר מינימום לשעה ולחודש, כללי שעות נוספות ושעות נוספות גלובליות, הפרשה לפנסיה, דמי נסיעות, תקופת ניסיון והודעה מוקדמת) ובדוק כל סעיף. אל תמציא מספרים.
+החזר JSON בלבד: {"verdict":"משפט אחד: התמונה הכללית","flags":[{"level":"ok או warn או bad","item":"הסעיף","why":"למה, קצר, עם המספר הרלוונטי","ask":"מה לשאול או לבקש, או ריק"}],"missing":["דברים שלא מופיעים בהצעה וכדאי לשאול עליהם"]}`,{webSearch:true});
+    say($('#tsSt'),'');const ic={ok:'✅',warn:'⚠️',bad:'❌'};
+    const fl=(v.flags||[]).map(f=>`<div class="flag ${['ok','warn','bad'].includes(f.level)?f.level:'warn'}"><b>${ic[f.level]||'⚠️'} ${esc(f.item)}</b><span>${esc(f.why)}</span>${f.ask?`<span class="hint">לשאול: ${esc(f.ask)}</span>`:''}</div>`).join('');
+    const text=[v.verdict,...(v.flags||[]).map(f=>`${ic[f.level]||''} ${f.item}: ${f.why}`)].join('\n');
+    tsShow(`<div class="card"><strong>${esc(v.verdict)}</strong></div>${fl}${(v.missing||[]).length?`<div class="card"><strong>❓ כדאי לשאול גם על</strong><ul class="fitl">${v.missing.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}<p class="hint" style="margin:0">זה לא ייעוץ משפטי. לפרטים: <a class="link" href="https://www.kolzchut.org.il/he/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA_%D7%A2%D7%95%D7%91%D7%93%D7%99%D7%9D" target="_blank" rel="noopener">כל־זכות: זכויות עובדים</a></p>`,text)});
+}
+
+/* ---------- shared lists with friends ---------- */
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const listLink=id=>`${location.origin}${location.pathname}?list=${id}`;
+async function loadList(id){if(!db){listDoc=null;return}try{const s=await db.doc('lists/'+id).get();listDoc=s.exists?{...s.data()}:null}catch{listDoc=null}}
+async function saveList(mut){const s=await db.doc('lists/'+activeList).get();const d=s.exists?{...s.data(),items:[...(s.data().items||[])]}:{name:'',items:[]};mut(d);d.at=now();await db.doc('lists/'+activeList).set(d);listDoc=d}
+function renderLists(){
+  const el=$('#lists');if(!el)return;
+  const cur=myLists.find(l=>l.id===activeList);
+  const items=listDoc?.items||[];
+  el.innerHTML=`<div class="card"><div class="row sp"><strong>👥 רשימות עם החבר'ה</strong><button class="btn alt sm" data-listnew="1">➕ רשימה חדשה</button></div>
+  ${myLists.length?`<div class="chips">${myLists.map(l=>`<button class="chip" data-listopen="${l.id}" aria-pressed="${l.id===activeList}">${esc(l.name)}</button>`).join('')}</div>`:'<span class="hint">פותחים רשימה, שולחים לינק לחבר\'ה מהצוות, וכל אחד מוסיף משרות ומסמן מה מתאים לו.</span>'}
+  ${cur?`<div class="row"><button class="btn wa sm" data-listshare="1">שלח לחבר'ה</button><button class="btn alt sm" data-listrefresh="1">רענן</button></div>
+  <div>${items.length?items.map(it=>`<div class="li"><div class="row sp"><div><b>${esc(it.title)}</b><div class="meta">${esc(it.company||'')}${it.by?' · הוסיף/ה '+esc(it.by):''}</div></div>${L(it.url,'למשרה')}</div><button class="chip" data-like="${esc(it.k)}" aria-pressed="${(it.likes||[]).includes(nick)}" style="justify-self:start">👍 מתאים לי${(it.likes||[]).length?' ('+it.likes.length+')':''}</button>${(it.likes||[]).length?`<span class="hint">${esc(it.likes.join(', '))}</span>`:''}</div>`).join(''):'<span class="hint">הרשימה ריקה. ב"פרטים" של כל משרה יש כפתור "👥 לרשימה של החבר\'ה".</span>'}</div>`:''}</div>`;
+}
+function askNick(then){openTool('איך קוראים לך?','ככה החבר\'ה יראו מי הוסיף',`<label class="f">כינוי<input id="nickIn" value="${esc(nick)}"></label><button class="btn big" data-tsgo="1">שמור</button>`,async()=>{const v=fv('nickIn');if(!v)return;nick=v.slice(0,30);ls.set('jr_nick',nick);$('#toolSheet').close();then&&then()})}
+function newList(then){openTool('רשימה חדשה','למשל: "מחזור גולני 2026" או "החבר\'ה מהבסיס"',`<label class="f">שם הרשימה<input id="lsName"></label><label class="f">הכינוי שלך<input id="nickIn" value="${esc(nick)}"></label><button class="btn big" data-tsgo="1">צור רשימה</button>`,async()=>{
+  const n=fv('lsName'),k=fv('nickIn');if(!n||!k){say($('#tsSt'),'מלא שם לרשימה וכינוי.');return}
+  if(!db){say($('#tsSt'),NOCLAUDE);return}
+  nick=k.slice(0,30);ls.set('jr_nick',nick);const id=newId();
+  await db.doc('lists/'+id).set({name:n.slice(0,60),items:[],at:now()});
+  myLists=[{id,name:n.slice(0,60)},...myLists];activeList=id;ls.set('jr_lists',myLists);ls.set('jr_list_active',id);listDoc={name:n,items:[]};
+  $('#toolSheet').close();renderLists();then&&then()})}
+async function addToList(x){
+  if(!db){say($('#st'),NOCLAUDE);return}
+  if(!activeList){newList(()=>addToList(x));return}
+  if(!nick){askNick(()=>addToList(x));return}
+  const k=keyOf(x).slice(0,300);
+  await saveList(d=>{if(!d.items.some(i=>i.k===k))d.items.unshift({k,title:titleOf(x),company:co(x.company),url:x.url,by:nick,at:now(),likes:[nick]});d.items=d.items.slice(0,100)});
+  const nm=myLists.find(l=>l.id===activeList)?.name||'';say($('#st'),`נוסף לרשימה "${nm}" 👥`);renderLists();
+}
+async function joinFromUrl(){
+  const id=new URLSearchParams(location.search).get('list');if(!id||!/^[a-f0-9]{32}$/.test(id)||!db)return;
+  activeList=id;ls.set('jr_list_active',id);await loadList(id);
+  if(listDoc&&!myLists.some(l=>l.id===id)){myLists=[{id,name:listDoc.name||'רשימה'},...myLists];ls.set('jr_lists',myLists)}
+  history.replaceState(null,'',location.pathname+'#mine');nav('mine');renderLists();
+  if(!nick)askNick(renderLists);
+}
+
 /* ---------- mine ---------- */
 let saveTimer;
 function persist(){ls.set('dj_tracker',tracker);badge();clearTimeout(saveTimer);if(db&&uid)saveTimer=setTimeout(()=>db.doc(`data/users/${uid}/tracker`).set({items:tracker}).catch(()=>{}),800)}
@@ -886,7 +1007,7 @@ function ladder(x){
   return `<div class="ladder" aria-label="שלב ${st+1} מתוך 4">${['שלחתי','מעקב','אדם אחר','סגירה'].map((n,i)=>`<span class="${i===st?'on':i<st?'done':''}">${n}</span>`).join('')}</div>
   <div class="next"><span>${S[0]} ${esc(S[1])}</span>${S[2]?`<div class="row">${S[2]}</div>`:''}<div class="fuo" hidden><div class="out"></div><div class="row"><button class="btn alt sm" data-fcopy="1">העתק</button><a class="btn wa sm" data-fwa="1" target="_blank" rel="noopener">וואטסאפ</a><a class="btn alt sm" data-fmail="1">מייל</a><button class="btn alt sm" data-fsent="${x.id}">✓ שלחתי</button></div></div></div>`;
 }
-function renderMine(){renderGoal();
+function renderMine(){renderGoal();renderLists();
   const sv=tracker.filter(x=>x.status==='שמור').length,sn=tracker.filter(x=>x.status!=='שמור').length,nr=tracker.filter(noReply).length;
   $('#sum').innerHTML=`<div><b>${sv}</b><span>שמורים</span></div><div><b>${sn}</b><span>פניתי</span></div><div class="${nr?'warn':''}"><b>${nr}</b><span>לפולו-אפ</span></div>`;
   const order=x=>noReply(x)?0:x.status==='שמור'?2:1;
@@ -896,6 +1017,7 @@ function renderMine(){renderGoal();
     ${ladder(x)}
     ${x.status==='הצעה'&&!x.offer?`<div class="ins"><strong>💰 כמה הציעו לך? (בעילום שם)</strong><div class="hint">זה בונה מאגר שכר אמיתי לכולם. בלי שם ובלי פרטים מזהים.</div><div class="row" style="margin-top:6px"><input type="number" inputmode="numeric" id="off_${x.id}" placeholder="ברוטו לחודש ₪" style="flex:1"><button class="btn sm" data-offsave="${x.id}">שמור</button></div></div>`:''}
     ${x.offer?`<div class="kv"><b>💰 ההצעה:</b> ${Number(x.offer).toLocaleString('he-IL')} ₪</div>`:''}
+    ${x.status==='הצעה'?`<div class="row"><button class="btn sm" data-tool="nego" data-tid="${x.id}">💬 איך לבקש יותר</button><button class="btn alt sm" data-tool="fair" data-tid="${x.id}">⚖️ ההצעה הוגנת?</button></div>`:''}
     <div class="row"><select data-st="${x.id}" aria-label="סטטוס">${STATUS.map(s=>`<option ${s===x.status?'selected':''}>${s}</option>`).join('')}<option value="__rm">הסר מהרשימה</option></select>${x.thread?L(x.thread,'המייל'):''}</div>
     <details><summary class="hint">הערות</summary><textarea data-note="${x.id}" aria-label="הערות" style="min-height:60px" placeholder="עם מי דיברתי, מה סוכם…">${esc(x.note||'')}</textarea></details>
     </div>`).join('')||'<div class="empty">עוד אין כאן כלום. לחץ על ⭐ כדי לשמור משרה.</div>';
@@ -1005,10 +1127,21 @@ function nav(t){if(t==='ai'){openChat();t='jobs'}t=MAP[t]||t;if(!['jobs','mine',
 addEventListener('hashchange',()=>nav(location.hash.slice(1)));
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-go],[data-stage],[data-trk],[data-role],[data-f],[data-save],[data-open],[data-sent],[data-reach],[data-pp],[data-mode],[data-q],[data-copy],[data-fu],[data-ask],[data-unpub],[data-moreall],[data-field],[data-jt],[data-pref],[data-tailor],[data-iv],[data-share],[data-closed],[data-close],[data-offsave],[data-reachx],[data-ghost],[data-fcopy],[data-fsent],[data-kcopy]');if(!el)return;const d=el.dataset;
+  const el=e.target.closest('[data-go],[data-stage],[data-trk],[data-role],[data-f],[data-save],[data-open],[data-sent],[data-reach],[data-pp],[data-mode],[data-q],[data-copy],[data-fu],[data-ask],[data-unpub],[data-moreall],[data-field],[data-jt],[data-pref],[data-tailor],[data-iv],[data-share],[data-closed],[data-close],[data-offsave],[data-reachx],[data-ghost],[data-fcopy],[data-fsent],[data-kcopy],[data-tool],[data-tsgo],[data-tscopy],[data-tsprint],[data-tsback],[data-tolist],[data-like],[data-listopen],[data-listnew],[data-listshare],[data-listrefresh]');if(!el)return;const d=el.dataset;
   if(d.go){location.hash=d.go;return}
   if(d.moreall){showN+=10;render();return}
   if(d.close){$('#'+d.close).close();return}
+  if(d.tool){const x=d.tid?tracker.find(t=>t.id===d.tid):null;if(d.tool==='letter')toolLetter();else if(d.tool==='nego')toolNego(x);else toolFair(x);return}
+  if(d.tsgo){tsGo();return}
+  if(d.tscopy){navigator.clipboard.writeText(tsText).then(()=>{el.textContent='הועתק ✓'},()=>{});return}
+  if(d.tsprint){$('#printArea').innerHTML=$('#tsOut').innerHTML;try{print()}catch{};return}
+  if(d.tsback){$('#tsForm').hidden=false;$('#tsOut').hidden=true;$('#tsActs').hidden=true;return}
+  if(d.tolist){addToList(cur[+d.tolist]);return}
+  if(d.listnew){newList();return}
+  if(d.listopen){activeList=d.listopen;ls.set('jr_list_active',activeList);listDoc=null;renderLists();loadList(activeList).then(renderLists);return}
+  if(d.listrefresh){loadList(activeList).then(renderLists);return}
+  if(d.listshare){const nm=myLists.find(l=>l.id===activeList)?.name||'';open('https://wa.me/?text='+enc(`הצטרפו לרשימת המשרות שלנו "${nm}" ברדאר המשרות. כל אחד מוסיף משרות ומסמן מה מתאים לו 👇\n${listLink(activeList)}`),'_blank','noopener');return}
+  if(d.like){if(!nick){askNick(()=>{});return}saveList(dd=>{const it=dd.items.find(i=>i.k===d.like);if(!it)return;it.likes=it.likes||[];it.likes=it.likes.includes(nick)?it.likes.filter(n=>n!==nick):[...it.likes,nick]}).then(renderLists).catch(()=>{});return}
   if(d.reachx){const x=tracker.find(t=>t.id===d.reachx);openReachX({kind:'job',title:x.title,company:x.company,url:x.url});return}
   if(d.ghost){const x=tracker.find(t=>t.id===d.ghost);x.status='לא ענו';persist();syncReplies();renderMine();return}
   if(d.fcopy){const t2=el.closest('.fuo').querySelector('.out').textContent;navigator.clipboard.writeText(t2).then(()=>{el.textContent='הועתק ✓'},()=>{});return}
@@ -1040,6 +1173,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='fSel'){field=e.target.value;ls.set('jr_field',field);profile.field=field;profile.on=rolesOf(track).slice(0,3);if(!profile.on.length)profile.on=profile.roles.slice(0,3);ls.set('jr_profile',profile);dirty=true;showView();return}
+  if(['homeIn','homeIn0'].includes(e.target.id)){home=e.target.value.trim();ls.set('jr_home',home);$('#homeIn').value=$('#homeIn0').value=home;if(profile){dirty=true;markDirty()}return}
+  if(e.target.id==='commIn'){comm=e.target.value;ls.set('jr_comm',comm);dirty=true;markDirty();return}
   if(e.target.id==='goalSel'){ls.set('jr_goal',+e.target.value);renderGoal();return}
   if(['unitIn','unitIn2'].includes(e.target.id)){unit=e.target.value.trim();ls.set('jr_unit',unit);$('#unitIn').value=$('#unitIn2').value=unit;syncInsights();return}
   if(['resIn','resIn2'].includes(e.target.id)){reserve=e.target.checked;ls.set('jr_reserve',reserve);$('#resIn').checked=$('#resIn2').checked=reserve;if(profile){dirty=true;markDirty()}return}
@@ -1081,6 +1216,7 @@ $('#hCopy').addEventListener('click',e=>navigator.clipboard.writeText($('#hPost'
 $('#hPost').addEventListener('input',()=>{$('#hLi').href='https://www.linkedin.com/feed/?shareActive=true&text='+enc($('#hPost').value)});
 
 $('#unitIn').value=$('#unitIn2').value=unit;$('#resIn').checked=$('#resIn2').checked=reserve;$('#landIn').value=land;
+$('#homeIn').value=$('#homeIn0').value=home;$('#commIn').value=comm;
 renderRadar();showView();badge();nav(location.hash.slice(1));
 setInterval(()=>{liveText();maybeAuto()},60e3);
 
@@ -1096,7 +1232,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
     else if(!snap.metadata?.fromCache&&tracker.length)persist();
   }catch{}
   try{db.collection('replies').onSnapshot(s=>{aggReplies(s.docs);render();if(!$('#mine').hidden)renderMine()})}catch{}
-  syncReplies();
+  syncReplies();joinFromUrl();if(activeList)loadList(activeList).then(()=>{if(!$('#mine').hidden)renderLists()});
   try{db.collection('posts').onSnapshot(s=>{shared=s.docs.flatMap(x=>{const it=x.data().items||[];if(x.id===uid)mine=it;return it}).filter(x=>x&&x.role).sort((a,b)=>(b.at||0)-(a.at||0));render();if(!$('#hire').hidden)renderMyPosts()})}catch{}
 });
 }

@@ -9,6 +9,7 @@ import type { Config } from "@netlify/functions";
 //   replies/<id>            public read, owner write  (who answered whom)
 //   insights/<id>           write only (owner of the app reads it with ADMIN_KEY)
 //   data/users/<id>/tracker private to the owner
+//   lists/<listId>          shared job list: anyone who has the link (the random id) can read and write it
 
 const PUBLIC = new Set(["posts", "replies"]);
 const WRITE = new Set(["posts", "replies", "insights"]);
@@ -24,6 +25,7 @@ async function idOf(secret: string | null) {
 function parse(path: string | null) {
   const p = (path || "").split("/");
   if (p.length === 2 && WRITE.has(p[0]) && ID.test(p[1])) return { kind: "doc", coll: p[0], id: p[1] } as const;
+  if (p.length === 2 && p[0] === "lists" && ID.test(p[1])) return { kind: "list", id: p[1] } as const;
   if (p.length === 4 && p[0] === "data" && p[1] === "users" && ID.test(p[2]) && p[3] === "tracker") return { kind: "private", id: p[2] } as const;
   return null;
 }
@@ -52,13 +54,14 @@ export default async (req: Request) => {
   const owner = me === t.id;
 
   if (req.method === "GET") {
-    if (t.kind === "private" ? !owner : !PUBLIC.has(t.coll)) return Response.json({ error: "forbidden" }, { status: 403 });
+    if (t.kind === "private" ? !owner : t.kind === "doc" && !PUBLIC.has(t.coll)) return Response.json({ error: "forbidden" }, { status: 403 });
     const data = await store.get(path!, { type: "json" });
     return Response.json({ exists: data !== null, data }, { headers: { "cache-control": "no-store" } });
   }
 
   if (req.method === "PUT" || req.method === "DELETE") {
-    if (!owner) return Response.json({ error: "forbidden" }, { status: 403 });
+    if (!owner && t.kind !== "list") return Response.json({ error: "forbidden" }, { status: 403 });
+    if (t.kind === "list" && req.method === "DELETE") return Response.json({ error: "forbidden" }, { status: 403 });
     if (req.method === "DELETE") { await store.delete(path!); return Response.json({ ok: true }); }
     const raw = await req.text();
     if (raw.length > MAX_BYTES) return Response.json({ error: "too_large" }, { status: 413 });

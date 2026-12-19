@@ -7,12 +7,13 @@ import type { Config } from "@netlify/functions";
 //
 //   posts/<id>              public read, owner write  (recruiter posts)
 //   replies/<id>            public read, owner write  (who answered whom)
+//   recruiters/<id>         public read, owner write  (independent recruiters directory)
 //   insights/<id>           write only (owner of the app reads it with ADMIN_KEY)
 //   data/users/<id>/tracker private to the owner
 //   lists/<listId>          shared job list: anyone who has the link (the random id) can read and write it
 
-const PUBLIC = new Set(["posts", "replies"]);
-const WRITE = new Set(["posts", "replies", "insights"]);
+const PUBLIC = new Set(["posts", "replies", "recruiters"]);
+const WRITE = new Set(["posts", "replies", "insights", "recruiters"]);
 const MAX_BYTES = 200_000;
 const ID = /^[a-f0-9]{32}$/;
 

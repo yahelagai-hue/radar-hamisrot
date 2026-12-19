@@ -192,6 +192,12 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .flag.ok{border-color:var(--ok)}.flag.warn{border-color:#f59e0b}.flag.bad{border-color:#dc2626}
 .letter{white-space:pre-wrap}
 .li{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}
+.req{display:grid;gap:4px;font-size:15px}.req li{list-style:none;display:flex;gap:6px}.req ul{margin:0;padding:0;display:grid;gap:3px}
+.offers{display:flex;flex-wrap:wrap;gap:6px}.offers span{font-size:13px;padding:3px 10px;border-radius:99px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+.score{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:800 26px Rubik,sans-serif;color:var(--acc);background:conic-gradient(var(--acc) calc(var(--v)*1%),var(--s2) 0);position:relative;margin:4px auto}
+.score::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}.score b{position:relative}
+.rec{display:grid;gap:6px}.rec .row .btn{flex:1}
+.more-set summary{font-weight:500;color:var(--ink2)}
 footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
 </style>
 </head>
@@ -222,12 +228,9 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
     <h2>בוא נמצא לך עבודה</h2>
     <div class="seg" id="who" role="group" aria-label="מי אתה">
       <button data-stage="vet">השתחררתי מהצבא</button>
-      <button data-stage="pro">יש לי ניסיון</button>
+      <button data-stage="pro">רוצה להתקדם בקריירה</button>
     </div>
-    <label class="f" id="armyBox">מה עשית בצבא? (לא חובה)<textarea id="army" rows="2" style="min-height:64px" placeholder="למשל: טבח, טכנאי, מדריך"></textarea></label>
-    <label class="f">יחידה או בסיס (לא חובה, לחיבורים)<input id="unitIn" placeholder="למשל: גולני, תל נוף, 8200"></label>
-    <label class="chk"><input type="checkbox" id="resIn"> אני משרת/ת מילואים</label>
-    <label class="f">איפה אתה גר? (לחישוב זמן נסיעה)<input id="homeIn0" placeholder="עיר או שכונה" autocomplete="address-level2"></label>
+    <label class="f" id="armyBox">ספר לנו קצת על עצמך (לא חובה)<textarea id="army" rows="3" style="min-height:84px"></textarea></label>
     <div>
       <div class="hint" style="margin-bottom:6px" id="fLbl">איזה תחום? (לא חובה)</div>
       <div class="fields" id="fields" role="group" aria-labelledby="fLbl"></div>
@@ -246,6 +249,7 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
     <textarea id="cvText" hidden aria-label="קורות חיים כטקסט" placeholder="הדבק כאן…"></textarea>
     <button class="btn big" id="go">מצא לי משרות</button>
     <button class="btn alt" id="buildCv">📄 אין לי קורות חיים? נבנה לך עכשיו</button>
+    <span class="hint" style="text-align:center">🔒 שם, טלפון ומייל לא יוצאים לחיפוש ברשת.</span>
   </div>
 
 
@@ -256,10 +260,11 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
         <label class="f">אזור<select id="rSel"></select></label>
       </div>
       <label class="f">סוג עבודה<select id="tSel"></select></label>
+      <details class="more-set"><summary>⚙️ עוד הגדרות</summary><div style="display:grid;gap:10px;padding-top:4px">
       <div class="seg" id="trk" role="group" aria-label="השכלה"><button data-trk="nd">בלי תואר</button><button data-trk="deg">עם תואר</button></div>
-      <div class="g2"><label class="f">יחידה (לחיבורים)<input id="unitIn2" placeholder="למשל: גולני"></label><label class="f" id="landBox">חוזר מטיול? מתי נוחת<input type="date" id="landIn"></label></div>
+      <label class="f" id="landBox">חוזר מטיול? מתי נוחת<input type="date" id="landIn"></label>
       <label class="chk"><input type="checkbox" id="resIn2"> משרת/ת מילואים</label>
-      <div class="g2"><label class="f">גר/ה ב<input id="homeIn" placeholder="עיר או שכונה" autocomplete="address-level2"></label><label class="f">נסיעה עד<select id="commIn"><option value="">לא משנה</option><option value="15">15 דקות</option><option value="30">30 דקות</option><option value="45">45 דקות</option><option value="60">שעה</option></select></label></div>
+      <div class="g2"><label class="f">גר/ה ב<input id="homeIn" placeholder="עיר או שכונה" autocomplete="address-level2"></label><label class="f">נסיעה עד<select id="commIn"><option value="">לא משנה</option><option value="15">15 דקות</option><option value="30">30 דקות</option><option value="45">45 דקות</option><option value="60">שעה</option></select></label></div></div></details>
       <details id="prefs"><summary><span><span class="hint">תפקידים:</span> <span id="pLine"></span></span></summary><div class="row" id="pRoles" style="padding-top:6px"></div></details>
       <div class="row sp"><button class="btn alt" id="again">עדכן תוצאות</button><button class="link" id="reset">התחל מחדש</button></div>
     </div>
@@ -317,6 +322,17 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
     <div id="hSt" class="status" role="status" aria-live="polite" hidden></div>
   </div>
   <div id="myPosts" class="list" style="margin-top:12px"></div>
+  <div class="card" style="margin-top:12px" id="recJoin">
+    <h3>📇 מגייסים עצמאיים? הצטרפו למאגר</h3>
+    <p class="hint" style="margin:0">משתמשי הרדאר יראו אתכם לפי התחום, ויוכלו לשלוח לכם וואטסאפ בלחיצה. בתקופת ההשקה זה בחינם. בהמשך: מנוי חודשי, והמחיר יורד ככל שאתם עונים למועמדים מהר יותר.</p>
+    <div class="g2"><label class="f">שם<input id="rcName" autocomplete="name"></label><label class="f">טלפון לוואטסאפ<input id="rcPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X-XXXXXXX"></label></div>
+    <label class="f">אזור<select id="rcArea"></select></label>
+    <div><div class="hint" style="margin-bottom:6px">תחומים (אפשר כמה)</div><div class="chips" id="rcFields" style="flex-wrap:wrap"></div></div>
+    <label class="f">משפט עליכם<input id="rcAbout" maxlength="140" placeholder="למשל: מגייסת למסעדות ובתי מלון בצפון כבר 8 שנים"></label>
+    <label class="chk"><input type="checkbox" id="rcOk"> אני מאשר/ת שהשם, הטלפון והתחומים יוצגו לכל משתמשי האפליקציה</label>
+    <button class="btn" id="rcSave">הצטרפות למאגר</button>
+    <div id="rcSt" class="status" role="status" aria-live="polite" hidden></div>
+  </div>
   <div class="card" style="margin-top:12px">
     <h3>🤝 לענות לכל מועמד בדקה</h3>
     <p class="hint" style="margin:0">מועמד שלא מקבל תשובה נשאר תקוע. תשובה קצרה, גם שלילית, בונה לכם שם של מעסיק הוגן, ומועמדים מספרים על זה לחברים.</p>
@@ -367,6 +383,7 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 8px;text-align:center}
         <label class="f">כישורים, רישיונות ושפות<input id="cvSk" placeholder="למשל: רישיון ב׳, אנגלית טובה, אקסל"></label>
         <p class="hint" style="margin:0">🔒 שם, טלפון, מייל ועיר נשארים אצלך ולא נשלחים לבינה המלאכותית.</p>
         <button class="btn big" id="cvMake">בנו לי קורות חיים</button>
+        <button class="link" id="cvTpl" style="justify-self:center">✍️ מעדיף לכתוב לבד? קבל תבנית מוכנה</button>
       </div>
       <div id="cvSt" class="status" role="status" aria-live="polite" hidden></div>
       <div id="cvOut" hidden></div>
@@ -448,35 +465,37 @@ const FIELD={name:'רחפנים',
 
 
 const FIELDS=[
- {id:'tech',n:'הייטק',e:'💻',nd:['תמיכה טכנית','IT / Helpdesk','בודק/ת QA','נציג/ת מכירות SDR','Customer Success','מפעיל/ת NOC'],deg:['מפתח/ת Full Stack','מהנדס/ת DevOps','Data Analyst','מנהל/ת מוצר','מומחה/ית סייבר','QA אוטומציה']},
- {id:'food',n:'מסעדנות',e:'🍳',nd:['טבח/ית','מלצר/ית','ברמן/ית','אחראי/ת משמרת','שף/ית','מנהל/ת מסעדה','קונדיטור/ית'],deg:['מנהל/ת תפעול רשת','מנהל/ת מזון ומשקאות']},
- {id:'drones',n:'רחפנים',e:'🚁',nd:FIELD.roles.nd,deg:FIELD.roles.deg},
- {id:'security',n:'ביטחון',e:'🛡️',nd:['מאבטח/ת','מאבטח/ת חמוש/ה','קב"ט','מוקדן/ית','מדריך/ת ירי'],deg:['מנהל/ת ביטחון','אנליסט/ית מודיעין','מהנדס/ת מערכות']},
- {id:'logistics',n:'נהיגה ולוגיסטיקה',e:'🚚',nd:['נהג/ת משאית','מלגזן/ית','מחסנאי/ת','שליח/ה','מתאם/ת לוגיסטיקה'],deg:['מנהל/ת שרשרת אספקה','מהנדס/ת תעשייה וניהול']},
- {id:'industry',n:'תעשייה וטכנאים',e:'🔧',nd:['טכנאי/ת אלקטרוניקה','חשמלאי/ת','מכונאי/ת','מפעיל/ת CNC','רתך/ת','בודק/ת איכות'],deg:['מהנדס/ת מכונות','מהנדס/ת חשמל','מהנדס/ת ייצור']},
- {id:'build',n:'בנייה ונדל"ן',e:'🏗️',nd:['מנהל/ת עבודה','שרברב/ית','חשמלאי/ת בניין','סוכן/ת נדל"ן'],deg:['מהנדס/ת אזרחי/ת','אדריכל/ית','מפקח/ת בנייה']},
- {id:'sales',n:'מכירות ושירות',e:'🤝',nd:['נציג/ת מכירות','נציג/ת שירות','מוכר/ת בחנות','מנהל/ת סניף'],deg:['מנהל/ת לקוחות','מנהל/ת פיתוח עסקי','שיווק דיגיטלי']},
- {id:'health',n:'בריאות',e:'🩺',nd:['חובש/ת','מטפל/ת','מזכיר/ה רפואי/ת','סייע/ת'],deg:['אח/ות','פיזיותרפיסט/ית','רוקח/ת','עובד/ת סוציאלי/ת']},
- {id:'edu',n:'חינוך והדרכה',e:'📚',nd:['מדריך/ת','מאמן/ת כושר','סייע/ת בגן','מדריך/ת טיולים'],deg:['מורה','יועץ/ת חינוכי/ת','מנהל/ת הדרכה']},
- {id:'office',n:'משרד וכספים',e:'🗂️',nd:['מזכיר/ה','מנהל/ת משרד','פקיד/ה','רכז/ת גיוס'],deg:['חשב/ת','מנהל/ת משאבי אנוש','אנליסט/ית','רואה/ת חשבון']},
- {id:'creative',n:'עיצוב ותוכן',e:'🎨',nd:['צלם/ת','עורך/ת וידאו','מנהל/ת סושיאל','גרפיקאי/ת'],deg:['מעצב/ת UX/UI','קופירייטר/ית','מנהל/ת קריאייטיב']}];
+ {id:'tech',n:'הייטק ותוכנה',e:'💻',sub:'פיתוח, QA, IT ותמיכה, סייבר, דאטה, מוצר, מכירות ותפעול בחברות טכנולוגיה',nd:['תמיכה טכנית','IT / Helpdesk','בודק/ת QA','נציג/ת מכירות SDR','Customer Success','מפעיל/ת NOC'],deg:['מפתח/ת תוכנה','מהנדס/ת DevOps','Data Analyst','מנהל/ת מוצר','מומחה/ית סייבר','מהנדס/ת UAV']},
+ {id:'food',n:'מסעדנות ואירוח',e:'🍽️',sub:'מסעדות, בתי קפה, ברים, בתי מלון, קייטרינג, אירועים ותיירות',nd:['טבח/ית','מלצר/ית','ברמן/ית','אחראי/ת משמרת','פקיד/ת קבלה במלון','קונדיטור/ית'],deg:['מנהל/ת מסעדה','מנהל/ת תפעול רשת','מנהל/ת מלון']},
+ {id:'security',n:'ביטחון ואבטחה',e:'🛡️',sub:'אבטחה, מוקדים, תעשיות ביטחוניות, רחפנים ומל"טים, נגד רחפנים, אבטחת מידע פיזית',nd:['מאבטח/ת','קב"ט','מוקדן/ית','מטיס/ת רחפנים','טכנאי/ת רחפנים','מדריך/ת ירי'],deg:['מנהל/ת ביטחון','מהנדס/ת מערכות','אנליסט/ית מודיעין']},
+ {id:'build',n:'בנייה ונדל"ן',e:'🏗️',sub:'בנייה, שיפוצים, חשמל ואינסטלציה, תשתיות, נדל"ן, ניהול נכסים',nd:['מנהל/ת עבודה','חשמלאי/ת','שרברב/ית','סוכן/ת נדל"ן','מפעיל/ת כלי צמ"ה'],deg:['מהנדס/ת אזרחי/ת','אדריכל/ית','מפקח/ת בנייה']},
+ {id:'edu',n:'חינוך והדרכה',e:'📚',sub:'הוראה, הדרכה, חינוך בלתי פורמלי, ספורט וכושר, הדרכת טיולים',nd:['מדריך/ת','מאמן/ת כושר','סייע/ת בגן','מדריך/ת טיולים'],deg:['מורה','יועץ/ת חינוכי/ת','מנהל/ת הדרכה']},
+ {id:'office',n:'כספים ומשרד',e:'💼',sub:'הנהלת חשבונות, בנקים וביטוח, אדמיניסטרציה, משאבי אנוש, גיוס',nd:['מזכיר/ה','פקיד/ה','מנהל/ת חשבונות','רכז/ת גיוס','נציג/ת בנק'],deg:['חשב/ת','רואה/ת חשבון','מנהל/ת משאבי אנוש','אנליסט/ית פיננסי/ת']},
+ {id:'sales',n:'מכירות ושירות לקוחות',e:'🤝',sub:'מכירות, קמעונאות, מוקדי שירות, ניהול סניפים, ניהול לקוחות',nd:['נציג/ת מכירות','נציג/ת שירות','מוכר/ת בחנות','מנהל/ת סניף'],deg:['מנהל/ת לקוחות','מנהל/ת פיתוח עסקי']},
+ {id:'marketing',n:'שיווק ופרסום',e:'📣',sub:'שיווק דיגיטלי, סושיאל, תוכן, פרסום, יחסי ציבור',nd:['מנהל/ת סושיאל','כותב/ת תוכן','רכז/ת שיווק','קמפיינר/ית'],deg:['מנהל/ת שיווק','מנהל/ת מותג','אנליסט/ית שיווק']},
+ {id:'health',n:'בריאות ורפואה',e:'🩺',sub:'רפואה, סיעוד, פרא־רפואה, טיפול, רוקחות, רווחה',nd:['חובש/ת','מטפל/ת','מזכיר/ה רפואי/ת','סייע/ת'],deg:['אח/ות','פיזיותרפיסט/ית','רוקח/ת','עובד/ת סוציאלי/ת']},
+ {id:'industry',n:'תעשייה וייצור',e:'🏭',sub:'מפעלים, ייצור, הרכבה, אחזקה, טכנאים, בקרת איכות',nd:['טכנאי/ת','מפעיל/ת מכונה','מפעיל/ת CNC','רתך/ת','בודק/ת איכות'],deg:['מהנדס/ת מכונות','מהנדס/ת חשמל','מהנדס/ת ייצור']},
+ {id:'logistics',n:'נהיגה ולוגיסטיקה',e:'🚚',sub:'נהיגה, הפצה, משלוחים, מחסנים, שרשרת אספקה, תחבורה',nd:['נהג/ת','מלגזן/ית','מחסנאי/ת','שליח/ה','מתאם/ת לוגיסטיקה'],deg:['מנהל/ת שרשרת אספקה','מהנדס/ת תעשייה וניהול']},
+ {id:'creative',n:'עיצוב, מדיה ותוכן',e:'🎨',sub:'עיצוב גרפי, צילום, וידאו, עריכה, אנימציה, UX/UI',nd:['צלם/ת','עורך/ת וידאו','גרפיקאי/ת','מעצב/ת'],deg:['מעצב/ת UX/UI','מנהל/ת קריאייטיב','קופירייטר/ית']}];
+const FIX={drones:'security'};
 
 const REGIONS=['כל הארץ','מרכז','תל אביב','שרון','שפלה','ירושלים','חיפה והקריות','צפון','דרום','עבודה מהבית'];
-let field=ls.get('jr_field',''),region=ls.get('jr_region',''),jtype=ls.get('jr_jtype','');
+let field=FIX[ls.get('jr_field','')]||ls.get('jr_field',''),region=ls.get('jr_region',''),jtype=ls.get('jr_jtype','');
 const JT=[['','כל סוג'],['מלאה','משרה מלאה'],['חלקית','חלקית / משמרות'],['זמנית','זמנית / לפני הטיול'],['מועדפת','עבודה מועדפת 💰'],['בית','מהבית']];
 const JTP={'מלאה':'משרות מלאות','חלקית':'משרות חלקיות ומשמרות (מתאים לסטודנטים ולמי שעובד במקביל)','זמנית':'עבודות זמניות לכמה חודשים עם שכר גבוה, למשל לחסוך לטיול אחרי הצבא: עדיפות לשכר גבוה, בונוסים, לינה, התחלה מיידית ואפשרות לעזוב אחרי כמה חודשים','מועדפת':'עבודות שמזכות במענק עבודה נדרשת (עבודה מועדפת) של ביטוח לאומי למשתחררים: תעשייה ומלאכה, בנייה, חקלאות ובתי אריזה, בתי מלון, תחנות דלק, טיפול באנשים עם מוגבלויות. לא תפקידי משרד. התחום והתפקידים של המועמד הם רק העדפה','בית':'עבודה מהבית או היברידית'};
 const SRC=['לוח דרושים','אתר החברה','פוסט בפייסבוק','פוסט בלינקדאין','פוסט באינסטגרם','כתבה','קבוצת עבודה'];
-let profile=ls.get('jr_profile',null),track=ls.get('dj_track','nd');if(track==='all')track='nd';
+let profile=ls.get('jr_profile',null);if(profile&&FIX[profile.field])profile.field=FIX[profile.field];profile=profile,track=ls.get('dj_track','nd');if(track==='all')track='nd';
 const F=()=>FIELDS.find(f=>f.id===(profile?.field??field));
 const fname=()=>F()?.n||'';
-const inField=()=>fname()?`בתחום ה${fname()}`:'בכל תחום שמתאים לו';
+const inField=()=>fname()?`בתחום ${fname()} (כולל: ${F().sub})`:'בכל תחום שמתאים לו';
 const rolesOf=t=>F()?.[t]||[];
 
 /* ---------- state ---------- */
 const OLD={'לעקוב':'שמור','פניתי':'שלחתי','בשיחה':'ענו לי','לא רלוונטי':'דחייה'};
 let tracker=ls.get('dj_tracker',[]).map(x=>({id:x.id||uidGen(),...x,status:OLD[x.status]||x.status||'שמור'}));
 let matches=ls.get('jr_matches',[]),people=ls.get('jr_people',[]).map(p=>({id:p.id||uidGen(),...p})),chat=ls.get('jr_chat',[]),stage=ls.get('jr_stage','vet'),threads=ls.get('jr_threads',{});
-let home=ls.get('jr_home',''),comm=ls.get('jr_comm',''),myLists=ls.get('jr_lists',[]),activeList=ls.get('jr_list_active',''),listDoc=null,nick=ls.get('jr_nick','');
+let cvReview=null,recruiters=[],rcSel=new Set();
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return /^972\d{8,9}$/.test(d)?d:''};let home=ls.get('jr_home',''),comm=ls.get('jr_comm',''),myLists=ls.get('jr_lists',[]),activeList=ls.get('jr_list_active',''),listDoc=null,nick=ls.get('jr_nick','');
 let unit=ls.get('jr_unit',''),reserve=ls.get('jr_reserve',false),land=ls.get('jr_land',''),hot=[],closed=new Set(ls.get('jr_closed',[])),cvData=ls.get('jr_cv',null),dict=null,tts=null,dls=null;
 let filter='all',showN=6,cur=[],openK=new Set(),sample=null,db=null,uid=null,mcp=null,cvRaw='',shared=[],mine=[],busy=false,dirty=false;
 const STATUS=['שמור','שלחתי','ענו לי','ראיון','הצעה','דחייה','לא ענו'];
@@ -534,7 +553,9 @@ async function analyzeCv(text){
 "skills":["עד 8 כישורים"],"licenses":["רישיונות"],"years":מספר,
 "roles":["3–5 תפקידים שהכי מתאימים לו היום, בשמות קצרים בעברית"],
 "upgrades":[עד 3 קורסים או רישיונות אמיתיים שישדרגו אותו, כל אחד {"name":"","why":"משפט קצר","pay":"השפעה משוערת על השכר"}],
-"army":["עד 4 שורות לקורות חיים שמתרגמות את הניסיון הצבאי לשפה אזרחית, או [] אם אין. בלי מידע מסווג."]}
+"army":["עד 4 שורות לקורות חיים שמתרגמות את הניסיון הצבאי לשפה אזרחית, או [] אם אין. בלי מידע מסווג."],
+"unit":"יחידה או בסיס צבאי אם מוזכרים, אחרת ריק","home":"עיר המגורים אם מוזכרת, אחרת ריק","reserve":true אם מוזכר שירות מילואים פעיל,
+"cv_score":ציון 1–10 לקורות החיים (בהירות, הישגים, התאמה לשוק; אם אין קורות חיים אלא רק תיאור קצר, תן 0),"cv_good":"משפט אחד חם: מה טוב בקורות החיים","cv_tips":["2–3 שיפורים קצרים וקונקרטיים"]}
 ${fname()?'תפקידים לדוגמה בתחום: '+[...rolesOf('nd'),...rolesOf('deg')].join(', ')+'.':''}
 קורות החיים:
 """${text.slice(0,12000)}"""`;
@@ -543,6 +564,10 @@ ${fname()?'תפקידים לדוגמה בתחום: '+[...rolesOf('nd'),...rolesO
   track=v.track==='deg'?'deg':'nd';
   if(!field&&FIELDS.some(f=>f.id===v.field))field=v.field;ls.set('jr_field',field);
   if(!region&&REGIONS.includes(v.region))region=v.region;ls.set('jr_region',region);
+  if(!unit&&v.unit){unit=String(v.unit).slice(0,60);ls.set('jr_unit',unit)}
+  if(!home&&v.home){home=String(v.home).slice(0,60);ls.set('jr_home',home);$('#homeIn').value=home}
+  if(v.reserve===true&&!reserve){reserve=true;ls.set('jr_reserve',true);$('#resIn2').checked=true}
+  cvReview={score:+v.cv_score||0,good:v.cv_good||'',tips:(v.cv_tips||[]).slice(0,3)};
   profile={field,summary:v.summary||'',track,skills:v.skills||[],licenses:v.licenses||[],years:v.years||0,roles:v.roles,upgrades:v.upgrades||[],army:v.army||[],stage,on:v.roles.slice(0,4)};
 }
 function basicProfile(){profile={field,summary:'',track,skills:[],licenses:[],years:0,roles:[],upgrades:[],army:[],stage,on:rolesOf(track).slice(0,3)}}
@@ -554,15 +579,15 @@ async function go(opt={}){
   busy=true;liveText();$('#go').disabled=$('#again').disabled=true;
   try{
     if(!$('#start').hidden){
-      const army=$('#army').value.trim(),text=((cvRaw||$('#cvText').value).trim()+(army?'\n\nניסיון צבאי: '+army:'')).trim();
+      const army=$('#army').value.trim(),text=((cvRaw||$('#cvText').value).trim()+(army?'\n\nעל עצמי, במילים שלי: '+army:'')).trim();
       ls.set('jr_stage',stage);
-      if(text.length>=40){say(st,'קורא את קורות החיים שלך…',true);await analyzeCv(text)}
+      if(text.length>=40){say(st,'קורא את קורות החיים שלך…',true);await analyzeCv(text);if(cvRaw||$('#cvText').value.trim())showYay()}
       else{if(!field){say(st,'בחר תחום, או העלה קורות חיים.');$('#fields').scrollIntoView({block:'center'});return}basicProfile()}
       ls.set('dj_track',track);ls.set('jr_profile',profile);showView();
     }
     if(!profile.on.length){say(st,'בחר לפחות תפקיד אחד.');$('#prefs').open=true;return}
     say(st,opt.auto?'מעדכן משרות חדשות…':'מחפש לך משרות בכל הרשת… זה לוקח דקה או שתיים.',true);
-    const known=profile.field==='drones'?'בדוק גם: '+JOBS.map(j=>`${j.t} @ ${j.c} (${j.url})`).join('; ')+'.':'';
+    const known=profile.field==='security'?'בדוק גם: '+JOBS.map(j=>`${j.t} @ ${j.c} (${j.url})`).join('; ')+'.':'';
     const p=`אתה סוכן השמה ${inField()} בישראל. מצא ברשת את המשרות העדכניות (30 הימים האחרונים) שהכי מתאימות למועמד, ודרג אותן.
 המועמד: ${stageText()}. ${profile.summary?'פרופיל: '+profile.summary+'. ':''}כישורים: ${profile.skills.join(', ')||'-'}. רישיונות: ${profile.licenses.join(', ')||'-'}. ניסיון: ${profile.years||0} שנים.
 אזור מועדף: ${region&&region!=='כל הארץ'?region:'כל הארץ'}.${jtype?' סוג עבודה: '+JTP[jtype]+'.':''}
@@ -571,7 +596,7 @@ ${home?`המועמד גר ב${home}${comm?`: רק משרות שזמן הנסיע
 חפש בלוחות דרושים (AllJobs, Drushim, JobMaster, LinkedIn, Indeed), במערכות גיוס (Comeet, Lever, Greenhouse), בדפי קריירה ובפוסטים פומביים של מגייסים בלינקדאין ובפייסבוק. ${known}
 כלול גם עד 2 חברות שעומדות לגייס (גייסו כסף, זכו בחוזה, פותחות סניף או מפעל), עם kind "signal".
 חשוב: match הוא התאמה של המועמד לדרישות (כישורים, ניסיון, תחום, אזור, תואר), ולא תלוי בשכר.
-החזר JSON בלבד: מערך של עד 10 אובייקטים מהמתאים ביותר: kind ("job", "post" או "signal"), title, company, location, match (0–100, ממוצע משוקלל של fit), fit ({"skills":0–100,"exp":0–100,"area":0–100,"edu":0–100}: כמה הוא עונה על הדרישות בכל אחד), pros (2–3 דברים קצרים בעברית שמתאימים בו), gaps (1–3 דברים קצרים שחסרים לו או שלא מתאימים, או [] אם אין), improve (משפט אחד: מה יעלה את הסיכוי שלו), why (משפט קצר בעברית: למה זה מתאים לו), tip (משפט קצר: מה להדגיש בפנייה, או ""), salary (תמיד: ברוטו חודשי בש"ח, למשל "12–16 אלף ₪". אם לא פורסם, תן הערכה לפי משרות דומות בישראל. "" רק אם אין שום בסיס), salary_basis ("פורסם במודעה" אם השכר מופיע במודעה, אחרת "הערכה לפי משרות דומות"), direct (true אם המודעה ישירות מהמעסיק, false אם דרך חברת השמה), active (true אם יש סימן שהמשרה עדיין פתוחה, כמו פרסום מהשבועיים האחרונים; false אם נראית ישנה), reply ("גבוה", "בינוני" או "נמוך": הסיכוי שיענו לו, לפי ערוץ הפנייה, גודל החברה ועד כמה הוא מתאים), type ("מלאה", "חלקית", "משמרות" או "זמנית"), no_exp (true אם לא נדרש ניסיון), preferred (true רק אם העבודה כנראה מזכה במענק עבודה נדרשת למשתחררים), reserve_friendly (true רק אם יש סימן פומבי שהמעסיק תומך במשרתי מילואים), commute (${home?`זמן נסיעה משוער מ${home}, קצר, למשל "כ-25 דק׳ ברכב, 40 בתחב״צ"`:'""'}), posted (מתי פורסם, בקצרה, למשל "לפני 3 ימים", או ""), source (סוג המקור בלבד, אחד מ: ${SRC.join(', ')}. בלי שמות של אתרים), contact (שם איש קשר רק אם פורסם ברבים, אחרת ""), url (קישור ישיר להגשה או למקור).
+החזר JSON בלבד: מערך של עד 10 אובייקטים מהמתאים ביותר: kind ("job", "post" או "signal"), title, company, location, match (0–100, ממוצע משוקלל של fit), fit ({"skills":0–100,"exp":0–100,"area":0–100,"edu":0–100}: כמה הוא עונה על הדרישות בכל אחד), pros (2–3 דברים קצרים בעברית שמתאימים בו), gaps (1–3 דברים קצרים שחסרים לו או שלא מתאימים, או [] אם אין), improve (משפט אחד: מה יעלה את הסיכוי שלו), why (משפט קצר בעברית: למה זה מתאים לו), requirements (3–6 דרישות מהמודעה עצמה, כל אחת {"text":"הדרישה, קצר","have":true אם למועמד יש, false אם אין, null אם לא ידוע}), offers (2–5 תנאים או הטבות שהמעסיק מציע לפי המודעה, קצר: למשל "הסעות", "ארוחות", "בונוס התמדה", "משמרות גמישות"; [] אם לא פורט. אל תמציא), tip (משפט קצר: מה להדגיש בפנייה, או ""), salary (תמיד: ברוטו חודשי בש"ח, למשל "12–16 אלף ₪". אם לא פורסם, תן הערכה לפי משרות דומות בישראל. "" רק אם אין שום בסיס), salary_basis ("פורסם במודעה" אם השכר מופיע במודעה, אחרת "הערכה לפי משרות דומות"), direct (true אם המודעה ישירות מהמעסיק, false אם דרך חברת השמה), active (true אם יש סימן שהמשרה עדיין פתוחה, כמו פרסום מהשבועיים האחרונים; false אם נראית ישנה), reply ("גבוה", "בינוני" או "נמוך": הסיכוי שיענו לו, לפי ערוץ הפנייה, גודל החברה ועד כמה הוא מתאים), type ("מלאה", "חלקית", "משמרות" או "זמנית"), no_exp (true אם לא נדרש ניסיון), preferred (true רק אם העבודה כנראה מזכה במענק עבודה נדרשת למשתחררים), reserve_friendly (true רק אם יש סימן פומבי שהמעסיק תומך במשרתי מילואים), commute (${home?`זמן נסיעה משוער מ${home}, קצר, למשל "כ-25 דק׳ ברכב, 40 בתחב״צ"`:'""'}), posted (מתי פורסם, בקצרה, למשל "לפני 3 ימים", או ""), source (סוג המקור בלבד, אחד מ: ${SRC.join(', ')}. בלי שמות של אתרים), contact (שם איש קשר רק אם פורסם ברבים, אחרת ""), url (קישור ישיר להגשה או למקור).
 אל תמציא משרות, אנשים או קישורים.`;
     const v=await sample.json(p,{webSearch:true});
     const prev=new Set(matches.map(keyOf));
@@ -591,6 +616,10 @@ function myReplies(){return tracker.filter(x=>x.company&&x.sent&&(ANSWERED.inclu
 let repTimer;function syncReplies(){if(!db||!uid)return;clearTimeout(repTimer);repTimer=setTimeout(()=>db.doc('replies/'+uid).set({items:myReplies(),at:now()}).catch(()=>{}),1000)}
 function aggReplies(docs){const m={};for(const d of docs)for(const r of (d.data().items||[])){if(!r||!r.company)continue;const k=norm(r.company),s=m[k]||(m[k]={n:0,a:0,ds:[]});s.n++;if(r.outcome==='answered'){s.a++;if(r.days!=null)s.ds.push(+r.days)}}
   for(const s of Object.values(m))s.d=s.ds.length?Math.round(s.ds.reduce((a,b)=>a+b,0)/s.ds.length):null;replyStats=m}
+function reqHtml(x){const rq=(x.requirements||[]).filter(r=>r&&(r.text||typeof r==='string')),of=x.offers||[];
+  const ic=r=>r.have===true?'✅':r.have===false?'❌':'•';
+  return `<div class="req"><b>📋 מה החברה מבקשת</b>${rq.length?`<ul>${rq.map(r=>`<li><span aria-hidden="true">${ic(r)}</span><span>${esc(r.text||r)}${r.have===false?' <span class="hint">(חסר לך)</span>':''}</span></li>`).join('')}</ul>`:'<span class="hint">לא פורט במודעה. כדאי לבדוק בקישור.</span>'}</div>
+  <div class="req"><b>🎁 מה הם מציעים</b>${of.length?`<ul>${of.map(o=>`<li><span aria-hidden="true">•</span><span>${esc(o)}</span></li>`).join('')}</ul>`:'<span class="hint">לא פורט במודעה.</span>'}${x.salary?`<span class="hint">שכר: ${esc(x.salary)} (${esc(x.salary_basis||'הערכה')})</span>`:''}</div>`}
 function trust(x){if(x.kind==='signal')return '';const a=[];
   if(x.active===true)a.push('<span class="ok">🟢 פורסמה לאחרונה</span>');else if(x.active===false)a.push('<span class="warn">⚠ ייתכן שכבר נסגרה</span>');
   if(x.direct===true)a.push('<span class="ok">✓ ישירות מהמעסיק</span>');else if(x.direct===false)a.push('<span>דרך חברת השמה</span>');
@@ -610,7 +639,7 @@ function renderFields(){$('#fields').innerHTML=FIELDS.map(f=>`<button data-field
 function markDirty(){const b=$('#again');b.className=dirty?'btn':'btn alt';b.textContent=dirty?'עדכן תוצאות ←':'עדכן תוצאות'}
 function showView(){
   renderFields();renderJt();$('#start').hidden=!!profile;$('#results').hidden=!profile;
-  $$('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stage===stage));$('#armyBox').hidden=$('#landBox').hidden=stage!=='vet';
+  $$('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stage===stage));$('#landBox').hidden=stage!=='vet';$('#army').placeholder=stage==='vet'?'למשל: שירתתי בגולני כמפקד צוות, אוהב עבודה עם אנשים, גר בחיפה, רוצה לחסוך לטיול':'למשל: 4 שנים מנהל משמרת ברשת קפה, רוצה לעבור לניהול, גר בראשון לציון';
   if(profile){
     $('#fSel').innerHTML=`<option value="">כל התחומים</option>`+FIELDS.map(f=>`<option value="${f.id}" ${profile.field===f.id?'selected':''}>${f.e} ${esc(f.n)}</option>`).join('');
     $('#tSel').innerHTML=JT.filter(([k])=>k!=='מועדפת'||stage==='vet').map(([k,n])=>`<option value="${k}" ${jtype===k?'selected':''}>${n}</option>`).join('');
@@ -629,6 +658,8 @@ function renderGrow(){
   const up=profile?.upgrades||[],ar=profile?.army||[],vet=stage==='vet',P=[];
   if(!profile)P.push(`<div class="card"><h3>המלצות אישיות</h3><p style="margin:0">העלה קורות חיים, ונגיד לך אילו קורסים ורישיונות יביאו לך יותר כסף.</p><button class="btn" data-go="jobs" style="justify-self:start">להעלאת קורות חיים</button></div>`);
   if(up.length)P.push(`<h3>מה ישדרג אותך</h3>`+up.map(u=>`<div class="card"><div class="row sp"><strong>${esc(u.name)}</strong>${u.pay?`<span class="tag g">${esc(u.pay)}</span>`:''}</div><span>${esc(u.why)}</span><a class="link" href="${esc(g(u.name+' קורס'))}" target="_blank" rel="noopener" style="align-self:flex-start">איפה לומדים ←</a></div>`).join(''));
+  const rf=profile?.field||field,rl=recruiters.filter(r=>!rf||(r.fields||[]).includes(rf)).slice(0,6);
+  P.push(`<h3>📇 מגייסים עצמאיים${rf?' ב'+esc(FIELDS.find(f=>f.id===rf)?.n||''):''}</h3>`+(rl.length?rl.map(r=>{const ph=waNum(r.phone);return `<div class="card rec"><div><strong>${esc(r.name)}</strong><div class="meta">${esc((r.fields||[]).map(id=>FIELDS.find(f=>f.id===id)?.n).filter(Boolean).join(' · '))}${r.area?' · '+esc(r.area):''}</div></div>${r.about?`<span>${esc(r.about)}</span>`:''}<div class="row">${ph?`<a class="btn wa sm" href="https://wa.me/${ph}?text=${enc('היי '+r.name.split(' ')[0]+', הגעתי אלייך דרך רדאר המשרות. אני '+(stage==='vet'?'משתחרר/ת טרי/ה':'מחפש/ת את הצעד הבא')+(profile?.on?.length?' ומחפש/ת עבודה כ'+profile.on[0]:'')+'. אשמח לשלוח קורות חיים.')}" target="_blank" rel="noopener">וואטסאפ</a><a class="btn alt sm" href="tel:+${ph}">התקשר</a>`:''}</div></div>`}).join(''):`<div class="card"><span>עוד אין כאן מגייסים בתחום הזה. מכירים מגייס/ת עצמאי/ת? שלחו להם את הקישור להצטרפות.</span><a class="btn alt sm" style="align-self:flex-start" href="https://wa.me/?text=${enc('מגייסים? הצטרפו למאגר המגייסים של רדאר המשרות ותקבלו פניות ממועמדים בתחום שלכם: '+location.origin+'/#hire')}" target="_blank" rel="noopener">שלח קישור למגייס/ת</a></div>`));
   if(vet){P.push(`<h3>מגיע לך כמשתחרר</h3>`);
     P.push(`<div class="card benefit"><div class="row sp"><strong>עבודה מועדפת: מענק של 11,461 ₪</strong><span class="tag g">2026</span></div><span>עובדים 6 חודשים בעבודה מזכה (תעשייה, בנייה, חקלאות, מלונות, תחנות דלק או טיפול באנשים עם מוגבלויות) ומקבלים מענק מביטוח לאומי. מתחילים בשנתיים הראשונות אחרי השחרור.</span><div class="row"><button class="btn sm" data-pref="1">הראה לי עבודות מועדפות</button><a class="link" href="${KZ_PREF}" target="_blank" rel="noopener">כל הפרטים ←</a></div></div>`);
     P.push(`<div class="card benefit"><strong>הפיקדון יכול לממן קורס</strong><span>בחמש השנים שאחרי השחרור אפשר לממש את הפיקדון להכשרה מקצועית במוסד מוכר.</span><a class="link" href="${KZ_DEP}" target="_blank" rel="noopener" style="align-self:flex-start">איך זה עובד ←</a></div>`)}
@@ -650,11 +681,11 @@ async function loadHot(){
   hot=[];render();if(!sample)return;
   say($('#st'),`מביא משרות חמות ב${fname()}…`,true);
   try{const v=await sample.json(`מצא ברשת 6 משרות שפורסמו בשבוע האחרון בישראל בתחום ה${fname()}${home?` ${comm?`עד ${comm} דקות נסיעה מ`:'קרוב ל'}${home}`:''}${stage==='vet'?', שמתאימות למשתחררים (בלי ניסיון או עם הכשרה)':''}${jtype?'. סוג עבודה: '+JTP[jtype]:''}.
-החזר JSON בלבד: מערך: title, company, location, why (משפט קצר: למה היא שווה), salary (ברוטו חודשי בש"ח, פורסם או הערכה לפי משרות דומות), salary_basis ("פורסם במודעה" או "הערכה לפי משרות דומות"), type ("מלאה","חלקית","משמרות","זמנית"), no_exp (true/false), posted (בקצרה), source (אחד מ: ${SRC.join(', ')}), url (קישור ישיר). אל תמציא.`,{webSearch:true});
+החזר JSON בלבד: מערך: title, company, location, why (משפט קצר: למה היא שווה), requirements (2–4 דרישות קצרות מהמודעה, כל אחת {"text":""}), offers (תנאים והטבות מהמודעה, קצר, או []), salary (ברוטו חודשי בש"ח, פורסם או הערכה לפי משרות דומות), salary_basis ("פורסם במודעה" או "הערכה לפי משרות דומות"), type ("מלאה","חלקית","משמרות","זמנית"), no_exp (true/false), posted (בקצרה), source (אחד מ: ${SRC.join(', ')}), url (קישור ישיר). אל תמציא.`,{webSearch:true});
     if(field!==f||profile)return;hot=arr(v).filter(x=>x&&x.title&&safeUrl(x.url)).map(x=>({...x,kind:'job'}));ls.set(k,{at:now(),items:hot});say($('#st'),'');render()}
   catch(e){if(field===f)say($('#st'),'')}
 }
-function allItems(){const seen=new Set(),out=[];for(const x of [...(!profile?hot:[]),...matches,...sharedFeed(),...((profile?.field??field)==='drones'?seedFeed():[])]){const k=keyOf(x);if(seen.has(k)||closed.has(k))continue;seen.add(k);out.push(x)}return out}
+function allItems(){const seen=new Set(),out=[];for(const x of [...(!profile?hot:[]),...matches,...sharedFeed(),...((profile?.field??field)==='security'?seedFeed():[])]){const k=keyOf(x);if(seen.has(k)||closed.has(k))continue;seen.add(k);out.push(x)}return out}
 const titleOf=x=>x.kind==='signal'?co(x.company):x.title;
 const savedOf=x=>tracker.find(t=>t.url===x.url&&t.title===titleOf(x));
 function render(){
@@ -675,11 +706,13 @@ function render(){
     ${x.source||x.posted?`<div class="src">📡 ${esc([x.source,x.posted].filter(Boolean).join(' · '))}</div>`:''}
     ${x.commute?`<div class="src">🚗 ${esc(x.commute)}${home?' מ'+esc(home):''}</div>`:''}
     <div class="sal">💰 ${x.salary?`<b>${esc(x.salary)}</b> <span class="hint">· ${esc(x.salary_basis||'הערכה')}</span>`:'<span class="hint">אין מספיק מידע להערכת שכר</span>'}</div>
+    ${(x.offers||[]).length?`<div class="offers" aria-label="מה מציעים">${x.offers.slice(0,4).map(o=>`<span>🎁 ${esc(o)}</span>`).join('')}</div>`:''}
     ${trust(x)}
     <div class="acts">${safeUrl(x.url)?`<a class="btn ${sig?'alt':''}" href="${esc(x.url)}" target="_blank" rel="noopener">${sig?'קרא עליהם':x.kind==='post'?'לפוסט':'הגש עכשיו'}</a>`:`<span class="btn alt" style="cursor:default">${esc(x.contactText||'פנייה ישירה')}</span>`}<button class="btn ${sig?'':'soft'}" data-reach="${i}">💬 ${sig?'פנה אליהם':'פנה למגייס'}</button></div>
-    <button class="link" data-open="${i}" aria-expanded="${op}" style="align-self:flex-start;padding:0;min-height:32px">${op?'פחות':pc!=null?'למה '+pc+'%? ומה חסר':'פרטים'}</button>
+    <button class="link" data-open="${i}" aria-expanded="${op}" style="align-self:flex-start;padding:0;min-height:32px">${op?'פחות':'דרישות, תנאים'+(pc!=null?' ולמה '+pc+'%':'')}</button>
     ${sent?`<span class="tag g">${esc(s.status)} ✓</span>`:''}
     ${op?`<div class="more">
+      ${reqHtml(x)}
       ${fitHtml(x)}
       ${x.tip?`<div class="kv"><b>מה להדגיש בפנייה:</b> ${esc(x.tip)}</div>`:''}
       ${x.roles?.length?`<div class="kv"><b>תפקידים צפויים:</b> ${esc(x.roles.join(', '))}</div>`:''}
@@ -768,6 +801,16 @@ async function coach(input){
   saveThreads();renderReach();
 }
 
+/* ---------- after-CV popup ---------- */
+function showYay(){
+  const r=cvReview;if(!r)return;
+  openTool('🎉 כל הכבוד!','קורות החיים שלך אצלנו, והרדאר כבר מחפש',' ',null);
+  tsShow(`${r.score?`<div class="score" style="--v:${r.score*10}" aria-label="ציון ${r.score} מתוך 10"><b>${r.score}/10</b></div>`:''}
+  ${r.good?`<p style="margin:0;text-align:center"><b>${esc(r.good)}</b></p>`:''}
+  ${r.tips.length?`<div class="card"><strong>✨ אפשר לשפר</strong><ul class="fitl">${r.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`,'',
+  `<div class="row"><button class="btn" data-improve="1" style="flex:1">✨ שפרו לי את קורות החיים</button><button class="btn alt" data-close="toolSheet">אחר כך</button></div>`);
+}
+
 /* ---------- CV builder / tailor ---------- */
 let cvMode='build',cvJob=null,cvRes=null;
 const person=()=>({name:$('#cvName').value.trim(),phone:$('#cvPhone').value.trim(),mail:$('#cvMail').value.trim(),city:$('#cvCity').value.trim()});
@@ -776,10 +819,10 @@ function openCv(m,x){
   ['Name','Phone','Mail','City'].forEach(k=>{$('#cv'+k).value=p[k.toLowerCase()]||''});
   if(cvData?.in){$('#cvExp').value=cvData.in.exp||'';$('#cvEdu').value=cvData.in.edu||'';$('#cvSk').value=cvData.in.sk||''}
   else{$('#cvExp').value=$('#army').value||''}
-  $('#cvT').textContent=m==='tailor'?'קורות חיים מותאמים':'בונים לך קורות חיים';$('#cvSub').textContent=m==='tailor'?`${x.title} · ${co(x.company)}`:'5 שדות, ודקה אחת';
-  $('#cvForm').hidden=m==='tailor';$('#cvOut').hidden=true;$('#cvActs').hidden=true;say($('#cvSt'),'');
+  $('#cvT').textContent=m==='tailor'?'קורות חיים מותאמים':m==='improve'?'משפרים את קורות החיים':'בונים לך קורות חיים';$('#cvSub').textContent=m==='tailor'?`${x.title} · ${co(x.company)}`:m==='improve'?'אותו ניסיון, ניסוח חזק יותר':'5 שדות, ודקה אחת';
+  $('#cvForm').hidden=m==='tailor'||m==='improve';$('#cvOut').hidden=true;$('#cvActs').hidden=true;say($('#cvSt'),'');
   $('#cvSheet').showModal();
-  if(m==='tailor')tailor();
+  if(m==='tailor'||m==='improve')tailor();
 }
 function cvHtml(c,p){const L2=a=>(a||[]).filter(Boolean);
   return `<div class="cvdoc"><h2>${esc(p.name||'[השם שלך]')}</h2><div class="meta">${esc([p.phone,p.mail,p.city].filter(Boolean).join(' · '))}</div>
@@ -796,8 +839,8 @@ function cvText(c,p){const o=[p.name||'[השם שלך]',[p.phone,p.mail,p.city].
   return o.join('\n').trim()}
 const CVJSON='החזר JSON בלבד: {"headline":"שורת כותרת קצרה","summary":"2–3 משפטים","experience":[{"title":"","place":"","years":"","bullets":["2–4 הישגים קצרים"]}],"education":[""],"skills":[""],"extras":[""]';
 function showCv(c,changes){cvRes=c;const p=cvData?.person||person();
-  $('#cvOut').innerHTML=(changes?.length?`<div class="ins" style="margin-bottom:10px"><strong>מה התאמנו למשרה</strong><ul>${changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+cvHtml(c,p);
-  $('#cvOut').hidden=false;$('#cvActs').hidden=false;$('#cvForm').hidden=true;$('#cvUse').hidden=cvMode==='tailor';$('#cvDoc').hidden=!dls}
+  $('#cvOut').innerHTML=(changes?.length?`<div class="ins" style="margin-bottom:10px"><strong>${cvMode==='improve'?'מה שיפרנו':'מה התאמנו למשרה'}</strong><ul>${changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+cvHtml(c,p);
+  $('#cvOut').hidden=false;$('#cvActs').hidden=false;$('#cvForm').hidden=true;$('#cvUse').hidden=cvMode==='tailor';$('#cvT').textContent=cvMode==='template'?'תבנית לקורות חיים':$('#cvT').textContent;$('#cvDoc').hidden=!dls}
 async function buildCv(){
   const exp=$('#cvExp').value.trim(),edu=$('#cvEdu').value.trim(),sk=$('#cvSk').value.trim();
   if(exp.length<15){say($('#cvSt'),'ספר במשפט או שניים מה עשית בצבא או בעבודה.');$('#cvExp').focus();return}
@@ -817,7 +860,16 @@ async function tailor(){
   const base=(cvRaw||cvData?.text||'').trim()||(profile?[profile.summary,(profile.army||[]).join('\n'),'כישורים: '+(profile.skills||[]).join(', ')].join('\n'):'');
   if(base.length<40){$('#cvForm').hidden=false;say($('#cvSt'),'קודם נבנה לך קורות חיים בסיסיים, ואז נתאים אותם למשרה.');cvMode='build';return}
   if(!sample){say($('#cvSt'),NOCLAUDE);return}
-  const x=cvJob;say($('#cvSt'),'מתאים את קורות החיים למשרה…',true);
+  const x=cvJob;
+  if(cvMode==='improve'){say($('#cvSt'),'משפר את קורות החיים…',true);
+    try{const c=await sample.json(`שפר את קורות החיים האלה של ${stageText()}${fname()?', שמחפש עבודה בתחום '+fname():''}. ${cvReview?.tips?.length?'שיפורים שכדאי לעשות: '+cvReview.tips.join('; ')+'.':''}
+כללים: אל תמציא ניסיון, כישורים או מספרים שלא מופיעים. נסח בבהירות, עם פעלים חזקים והישגים, תרגם מונחים צבאיים לשפה אזרחית, עמוד אחד. בלי שם, טלפון או כתובת.
+${CVJSON},"changes":["3–4 שיפורים שעשית, קצר"]}
+קורות החיים:
+<<${base.slice(0,9000)}>>`);
+      if(!c||!c.headline)throw{};say($('#cvSt'),'');showCv(c,c.changes||[])}catch(e){say($('#cvSt'),err(e))}
+    return}
+  say($('#cvSt'),'מתאים את קורות החיים למשרה…',true);
   try{const c=await sample.json(`התאם את קורות החיים האלה למשרה "${x.title}" ב-${co(x.company)}${x.location?' ('+x.location+')':''}.
 ${x.pros?.length?'מה מתאים: '+x.pros.join('; ')+'. ':''}${x.gaps?.length?'מה חסר: '+x.gaps.join('; ')+'. ':''}${x.tip?'מה להדגיש: '+x.tip+'.':''}
 כללים: אל תמציא ניסיון, כישורים או מספרים שלא מופיעים. סדר מחדש, הדגש את הרלוונטי, השתמש במילים מהמשרה, ובמקום שחסר משהו הדגש ניסיון קרוב אם יש. בלי שם, טלפון או כתובת.
@@ -1116,6 +1168,17 @@ async function hPublish(){
   catch{say(st,'לא הצלחתי לפרסם. נסה שוב בעוד רגע.')}
   $('#hPub').disabled=false;
 }
+function renderRecForm(){$('#rcArea').innerHTML=REGIONS.map(r=>`<option>${r}</option>`).join('');$('#rcFields').innerHTML=FIELDS.map(f=>`<button class="chip" data-rcf="${f.id}" aria-pressed="${rcSel.has(f.id)}">${f.e} ${esc(f.n)}</button>`).join('');
+  const me=recruiters.find(r=>r._id===uid);if(me&&!$('#rcName').value){$('#rcName').value=me.name;$('#rcPhone').value=me.phone;$('#rcAbout').value=me.about||'';$('#rcArea').value=me.area||'כל הארץ';rcSel=new Set(me.fields||[]);$('#rcOk').checked=true;$('#rcSave').textContent='עדכון הפרטים';renderRecForm()}}
+async function rcSave(){const st=$('#rcSt');
+  if(!hv('#rcName')||!waNum(hv('#rcPhone'))){say(st,'מלא שם וטלפון נייד תקין.');return}
+  if(!rcSel.size){say(st,'בחר לפחות תחום אחד.');return}
+  if(!$('#rcOk').checked){say(st,'צריך לאשר שהפרטים יוצגו למשתמשים.');return}
+  if(!db||!uid){say(st,NOCLAUDE);return}
+  $('#rcSave').disabled=true;
+  try{await db.doc('recruiters/'+uid).set({name:hv('#rcName').slice(0,60),phone:hv('#rcPhone').slice(0,20),area:$('#rcArea').value,fields:[...rcSel],about:hv('#rcAbout').slice(0,140),at:now()});say(st,'מעולה! אתם במאגר. מועמדים בתחומים שלכם יראו אתכם בלשונית "להתקדם".')}
+  catch{say(st,'לא הצלחתי לשמור. נסה שוב בעוד רגע.')}
+  $('#rcSave').disabled=false}
 function renderMyPosts(){$('#myPosts').innerHTML=mine.map(m=>`<div class="card"><div class="row sp"><div><h3>${esc(m.role)}</h3><div class="meta">${esc(m.company)} · ${fmt(m.at)}</div></div><button class="btn alt sm" data-unpub="${esc(m.id)}">הסר</button></div></div>`).join('')}
 
 /* ---------- navigation ---------- */
@@ -1123,16 +1186,18 @@ const MAP={me:'jobs',radar:'jobs',net:'jobs',alerts:'jobs',saved:'mine',track:'m
 function nav(t){if(t==='ai'){openChat();t='jobs'}t=MAP[t]||t;if(!['jobs','mine','grow','hire'].includes(t))t='jobs';
   $$('main>section').forEach(s=>s.hidden=s.id!==t);$('#hero').hidden=t!=='jobs';
   $$('.tabs button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  if(t==='mine')renderMine();if(t==='grow')renderGrow();if(t==='hire'){renderMyPosts();if(!$('#kOut').innerHTML)renderKit(KIT(hv('#kRole')))}scrollTo(0,0)}
+  if(t==='mine')renderMine();if(t==='grow')renderGrow();if(t==='hire'){renderMyPosts();renderRecForm();if(!$('#kOut').innerHTML)renderKit(KIT(hv('#kRole')))}scrollTo(0,0)}
 addEventListener('hashchange',()=>nav(location.hash.slice(1)));
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-go],[data-stage],[data-trk],[data-role],[data-f],[data-save],[data-open],[data-sent],[data-reach],[data-pp],[data-mode],[data-q],[data-copy],[data-fu],[data-ask],[data-unpub],[data-moreall],[data-field],[data-jt],[data-pref],[data-tailor],[data-iv],[data-share],[data-closed],[data-close],[data-offsave],[data-reachx],[data-ghost],[data-fcopy],[data-fsent],[data-kcopy],[data-tool],[data-tsgo],[data-tscopy],[data-tsprint],[data-tsback],[data-tolist],[data-like],[data-listopen],[data-listnew],[data-listshare],[data-listrefresh]');if(!el)return;const d=el.dataset;
+  const el=e.target.closest('[data-go],[data-stage],[data-trk],[data-role],[data-f],[data-save],[data-open],[data-sent],[data-reach],[data-pp],[data-mode],[data-q],[data-copy],[data-fu],[data-ask],[data-unpub],[data-moreall],[data-field],[data-jt],[data-pref],[data-tailor],[data-iv],[data-share],[data-closed],[data-close],[data-offsave],[data-reachx],[data-ghost],[data-fcopy],[data-fsent],[data-kcopy],[data-tool],[data-tsgo],[data-tscopy],[data-tsprint],[data-tsback],[data-tolist],[data-like],[data-listopen],[data-listnew],[data-listshare],[data-listrefresh],[data-improve],[data-rcf]');if(!el)return;const d=el.dataset;
   if(d.go){location.hash=d.go;return}
   if(d.moreall){showN+=10;render();return}
   if(d.close){$('#'+d.close).close();return}
   if(d.tool){const x=d.tid?tracker.find(t=>t.id===d.tid):null;if(d.tool==='letter')toolLetter();else if(d.tool==='nego')toolNego(x);else toolFair(x);return}
   if(d.tsgo){tsGo();return}
+  if(d.improve){$('#toolSheet').close();openCv('improve');return}
+  if(d.rcf){rcSel.has(d.rcf)?rcSel.delete(d.rcf):rcSel.add(d.rcf);renderRecForm();return}
   if(d.tscopy){navigator.clipboard.writeText(tsText).then(()=>{el.textContent='הועתק ✓'},()=>{});return}
   if(d.tsprint){$('#printArea').innerHTML=$('#tsOut').innerHTML;try{print()}catch{};return}
   if(d.tsback){$('#tsForm').hidden=false;$('#tsOut').hidden=true;$('#tsActs').hidden=true;return}
@@ -1173,11 +1238,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='fSel'){field=e.target.value;ls.set('jr_field',field);profile.field=field;profile.on=rolesOf(track).slice(0,3);if(!profile.on.length)profile.on=profile.roles.slice(0,3);ls.set('jr_profile',profile);dirty=true;showView();return}
-  if(['homeIn','homeIn0'].includes(e.target.id)){home=e.target.value.trim();ls.set('jr_home',home);$('#homeIn').value=$('#homeIn0').value=home;if(profile){dirty=true;markDirty()}return}
+  if(e.target.id==='homeIn'){home=e.target.value.trim();ls.set('jr_home',home);if(profile){dirty=true;markDirty()}return}
   if(e.target.id==='commIn'){comm=e.target.value;ls.set('jr_comm',comm);dirty=true;markDirty();return}
   if(e.target.id==='goalSel'){ls.set('jr_goal',+e.target.value);renderGoal();return}
-  if(['unitIn','unitIn2'].includes(e.target.id)){unit=e.target.value.trim();ls.set('jr_unit',unit);$('#unitIn').value=$('#unitIn2').value=unit;syncInsights();return}
-  if(['resIn','resIn2'].includes(e.target.id)){reserve=e.target.checked;ls.set('jr_reserve',reserve);$('#resIn').checked=$('#resIn2').checked=reserve;if(profile){dirty=true;markDirty()}return}
+  if(e.target.id==='resIn2'){reserve=e.target.checked;ls.set('jr_reserve',reserve);$('#resIn2').checked=reserve;if(profile){dirty=true;markDirty()}return}
   if(e.target.id==='landIn'){land=e.target.value;ls.set('jr_land',land);liveText();dirty=true;markDirty();return}
   if(e.target.id==='tSel'){jtype=e.target.value;ls.set('jr_jtype',jtype);dirty=true;markDirty();return}
   if(e.target.id==='rSel'){region=e.target.value==='כל הארץ'?'':e.target.value;ls.set('jr_region',region);dirty=true;markDirty();return}
@@ -1193,6 +1257,10 @@ $('#reset').addEventListener('click',()=>{profile=null;matches=[];cvRaw='';field
 $('#gmail').addEventListener('click',gmailSync);
 $('#buildCv').addEventListener('click',()=>openCv('build'));
 $('#cvMake').addEventListener('click',buildCv);
+const TPL={headline:'[כותרת: מי אתה במשפט אחד, למשל "טבח ראשי עם ניסיון בניהול מטבח גדול"]',summary:'[2–3 שורות: במה אתה טוב, מה הישג אחד שאתה גאה בו, ואיזו עבודה אתה מחפש]',
+ experience:[{title:'[תפקיד]',place:'[מקום עבודה]',years:'[שנים]',bullets:['[מה עשית, עם מספר אם יש: "ניהלתי צוות של 6"]','[הישג: "קיצרתי זמני הכנה ב-20%"]']},{title:'[תפקיד בצבא]',place:'[יחידה, בלי פרטים מסווגים]',years:'[שנים]',bullets:['[על כמה אנשים או איזה ציוד היית אחראי]','[קורסים והסמכות מהשירות]']}],
+ education:['[בגרות, קורס או תעודה, ושנה]'],skills:['[רישיון נהיגה]','[שפות]','[תוכנות]','[הסמכות]'],extras:['[התנדבות, ספורט או משהו שמראה מי אתה]']};
+$('#cvTpl').addEventListener('click',()=>{cvMode='template';showCv(TPL);cvRes=TPL;$('#cvUse').hidden=true;$('#cvT').textContent='תבנית לקורות חיים';$('#cvSub').textContent='ממלאים את הסוגריים ומוחקים מה שלא רלוונטי'});
 $('#cvEdit').addEventListener('click',()=>{$('#cvForm').hidden=false;$('#cvOut').hidden=true;$('#cvActs').hidden=true;cvMode='build'});
 $('#cvPrint').addEventListener('click',()=>cvDownload('pdf'));$('#cvDoc').addEventListener('click',()=>cvDownload('doc'));
 $('#cvCopy').addEventListener('click',e=>navigator.clipboard.writeText(cvText(cvRes,cvData?.person||person())).then(()=>{e.target.textContent='הועתק ✓'},()=>{}));
@@ -1211,12 +1279,12 @@ $('#sheet').addEventListener('click',e=>{if(e.target===$('#sheet'))$('#sheet').c
 $('#sCopy').addEventListener('click',e=>navigator.clipboard.writeText(lastMe()).then(()=>{e.target.textContent='הועתק ✓';setTimeout(()=>e.target.textContent='העתק',1500)},()=>{}));
 $('#sLi').addEventListener('click',()=>{navigator.clipboard?.writeText(lastMe()).catch(()=>{});say($('#shSt'),'ההודעה הועתקה. הדבק אותה בלינקדאין.')});
 $('#sDone').addEventListener('click',()=>{toggleSave(rx,'שלחתי',rp.id==='hr'?'':rp.name+(rp.role?' ('+rp.role+')':''));renderReach();say($('#shSt'),'נשמר ב"שלי". נזכיר לך לעשות פולו-אפ אם לא יענו תוך שבוע.')});
-$('#hWrite').addEventListener('click',hWrite);$('#kMake').addEventListener('click',kMake);$('#kRole').addEventListener('input',()=>{if(!$('#kOut').dataset.ai)renderKit(KIT(hv('#kRole')))});$('#hPub').addEventListener('click',hPublish);
+$('#hWrite').addEventListener('click',hWrite);$('#rcSave').addEventListener('click',rcSave);$('#kMake').addEventListener('click',kMake);$('#kRole').addEventListener('input',()=>{if(!$('#kOut').dataset.ai)renderKit(KIT(hv('#kRole')))});$('#hPub').addEventListener('click',hPublish);
 $('#hCopy').addEventListener('click',e=>navigator.clipboard.writeText($('#hPost').value).then(()=>{e.target.textContent='הועתק ✓'},()=>{}));
 $('#hPost').addEventListener('input',()=>{$('#hLi').href='https://www.linkedin.com/feed/?shareActive=true&text='+enc($('#hPost').value)});
 
-$('#unitIn').value=$('#unitIn2').value=unit;$('#resIn').checked=$('#resIn2').checked=reserve;$('#landIn').value=land;
-$('#homeIn').value=$('#homeIn0').value=home;$('#commIn').value=comm;
+$('#resIn2').checked=reserve;$('#landIn').value=land;
+$('#homeIn').value=home;$('#commIn').value=comm;
 renderRadar();showView();badge();nav(location.hash.slice(1));
 setInterval(()=>{liveText();maybeAuto()},60e3);
 
@@ -1231,6 +1299,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
     if(snap.exists){const remote=snap.data().items||[];const ids=new Set(remote.map(x=>x.id));tracker=[...remote,...tracker.filter(x=>!ids.has(x.id))];ls.set('dj_tracker',tracker);badge();if(!$('#mine').hidden)renderMine();render()}
     else if(!snap.metadata?.fromCache&&tracker.length)persist();
   }catch{}
+  try{db.collection('recruiters').onSnapshot(s=>{recruiters=s.docs.map(x=>({...x.data(),_id:x.id})).filter(r=>r&&r.name&&r.phone).sort((a,b)=>(b.at||0)-(a.at||0));if(!$('#grow').hidden)renderGrow()})}catch{}
   try{db.collection('replies').onSnapshot(s=>{aggReplies(s.docs);render();if(!$('#mine').hidden)renderMine()})}catch{}
   syncReplies();joinFromUrl();if(activeList)loadList(activeList).then(()=>{if(!$('#mine').hidden)renderLists()});
   try{db.collection('posts').onSnapshot(s=>{shared=s.docs.flatMap(x=>{const it=x.data().items||[];if(x.id===uid)mine=it;return it}).filter(x=>x&&x.role).sort((a,b)=>(b.at||0)-(a.at||0));render();if(!$('#hire').hidden)renderMyPosts()})}catch{}
